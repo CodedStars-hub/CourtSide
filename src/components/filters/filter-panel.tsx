@@ -38,8 +38,8 @@ export function FilterPanel({
 
   return (
     <div className="flex max-h-[inherit] flex-col">
-      <div className="flex items-center justify-between border-b border-line py-1 pr-2 pl-4">
-        <h2 id={titleId} className="font-semibold">
+      <div className="flex items-center justify-between border-b border-line py-1 pr-2 pl-5">
+        <h2 id={titleId} className="font-medium">
           Filters
         </h2>
         <button
@@ -52,7 +52,7 @@ export function FilterPanel({
         </button>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:max-h-104">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:max-h-104">
         <SavedViewList filters={filters} onChange={onChange} />
 
         <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 md:grid-cols-4">
@@ -95,7 +95,7 @@ export function FilterPanel({
         <SaveViewForm filters={filters} />
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
         <button
           type="button"
           disabled={!canClear}
@@ -215,7 +215,7 @@ function MoreGroups({
 
   return (
     <details className="group mt-5 border-t border-line pt-2">
-      <summary className="flex min-h-11 list-none items-center gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
         <Icon name="chevron" className="size-4 group-open:rotate-180" />
         More
         {activeCount > 0 && <span className="font-normal text-muted">{activeCount} active</span>}
