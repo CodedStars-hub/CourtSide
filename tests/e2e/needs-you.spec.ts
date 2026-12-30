@@ -39,7 +39,9 @@ for (const [name, size] of [
     await expectFullyShown(card.getByRole("heading"));
 
     await tour(page).getByRole("button", { name: "Skip the tour" }).click();
-    await expect(page.getByText(/\d+ needs? you, \d+ waiting on maintainers/)).toBeVisible();
+    await expect(
+      page.getByRole("img", { name: /\d+ needs? you, \d+ waiting on maintainers/ }),
+    ).toBeVisible();
     await expectFullyShown(card.getByRole("heading"));
     await expectFullyShown(card.getByRole("link", { name: /^Open/ }).first());
   });
