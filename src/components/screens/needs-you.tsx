@@ -17,7 +17,7 @@ import { WorkCard } from "@/components/cards/work-card";
 import { FilterBar, useFilters } from "@/components/filters";
 import { Icon } from "@/components/ui/icon";
 import { Message } from "@/components/ui/message";
-import { buttonStyles, panelStyles } from "@/components/ui/styles";
+import { buttonStyles, pageTitle } from "@/components/ui/styles";
 import { applyFilters, countHiddenDoNow, emptyFilters, getChips, isFiltering } from "@/lib/filters";
 import { getNews } from "@/lib/rules/news";
 import { usePreferences } from "@/lib/storage/use-preferences";
@@ -33,7 +33,7 @@ export function NeedsYouScreen() {
 
   return (
     <>
-      <h1 className="mb-6 font-wide max-sm:-mt-3 text-2xl sm:text-3xl">Needs you</h1>
+      <h1 className={`mb-6 max-sm:-mt-2 ${pageTitle}`}>Needs you</h1>
       {failure && !data ? (
         <FailurePage failure={failure} onRetry={refresh} />
       ) : (
@@ -46,9 +46,6 @@ export function NeedsYouScreen() {
     </>
   );
 }
-
-/** Thin rows in one panel, for lists that ask for nothing. */
-const plainRows = `divide-y divide-line ${panelStyles}`;
 
 function NeedsYou({ data }: { data: WorkData }) {
   const { failure, refresh, isDemo } = useWork();
@@ -116,7 +113,7 @@ function NeedsYou({ data }: { data: WorkData }) {
   );
 
   return (
-    <div className="space-y-3 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-8">
       <PageHeader
         fetchedAt={data.fetchedAt}
         counts={{
@@ -156,14 +153,14 @@ function NeedsYou({ data }: { data: WorkData }) {
                 const isInside = event.currentTarget.contains(event.relatedTarget);
                 if (!isInside && document.hasFocus()) setJustHidden(null);
               }}
-              className="flex items-center gap-2 rounded-xl bg-ink py-1 pr-1 pl-4 text-sm text-page shadow-lg"
+              className="flex items-center gap-2 rounded-xl bg-action py-1 pr-1 pl-4 text-sm text-on-action shadow-xl"
             >
               <p className="mr-auto py-2">{justHidden.text}</p>
               <button
                 type="button"
                 autoFocus
                 onClick={() => show(justHidden.card.id)}
-                className="min-h-11 rounded-lg px-3 font-semibold underline underline-offset-4"
+                className="min-h-11 rounded-lg px-3 font-medium underline underline-offset-4"
               >
                 Undo
               </button>
@@ -211,7 +208,7 @@ function NeedsYou({ data }: { data: WorkData }) {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 sm:min-h-0"
+                className="inline-flex min-h-11 items-center font-medium underline underline-offset-4 sm:min-h-0"
               >
                 {hiddenDoNow === 1 ? "Show it" : "Show them"}
               </button>
@@ -290,11 +287,7 @@ function NeedsYou({ data }: { data: WorkData }) {
                   : "This week. Nothing to do."
               }
             >
-              <ShowMoreList
-                rows={news}
-                renderRow={(row) => <NewsRow news={row} now={now} />}
-                className={plainRows}
-              />
+              <ShowMoreList rows={news} renderRow={(row) => <NewsRow news={row} now={now} />} />
             </Section>
           )}
           {hidden.length > 0 && (
@@ -313,7 +306,6 @@ function NeedsYou({ data }: { data: WorkData }) {
                     onBringBack={() => show(card.id)}
                   />
                 )}
-                className={plainRows}
               />
             </ClosedSection>
           )}
