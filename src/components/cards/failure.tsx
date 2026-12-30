@@ -45,7 +45,7 @@ export function FailureNotice({ failure, onRetry }: { failure: Failure; onRetry:
   return (
     <Notice>
       <p role="alert">
-        <strong className="font-semibold">{title}.</strong> {text} Below is what we last read.
+        <strong className="font-medium">{title}.</strong> {text} Below is what we last read.
       </p>
       <div className="mt-2">
         <NextStep failure={failure} onRetry={onRetry} />
@@ -56,8 +56,8 @@ export function FailureNotice({ failure, onRetry }: { failure: Failure; onRetry:
 
 export function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex gap-3 rounded-lg bg-follow-soft px-4 py-3 text-sm text-follow">
-      <Icon name="warning" className="mt-0.5 size-4" />
+    <div className="flex gap-3 rounded-lg bg-sunken px-4 py-3 text-sm">
+      <Icon name="warning" className="mt-0.5 size-4 text-follow" />
       <div className="min-w-0 wrap-anywhere">{children}</div>
     </div>
   );

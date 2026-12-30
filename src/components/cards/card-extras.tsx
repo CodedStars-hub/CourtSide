@@ -35,15 +35,15 @@ export function CardExtras({
       aria-expanded={open === panel}
       aria-controls={open === panel ? panelId : undefined}
       onClick={() => setOpen(open === panel ? null : panel)}
-      className={`${buttonStyles.quiet} aria-expanded:text-ink aria-expanded:underline`}
+      className={`${buttonStyles.quiet} aria-expanded:text-ink`}
     >
       {names[panel]}
     </button>
   );
 
   return (
-    <div className="mt-3 border-t border-line pt-1">
-      <div className="-mx-1 flex flex-wrap gap-x-4">
+    <div className="sm:-my-1">
+      <div className="flex flex-wrap gap-x-5">
         {panelButton("why")}
         {hasHelp && panelButton("help")}
         {isFollowUp && panelButton("message")}
@@ -57,7 +57,7 @@ export function CardExtras({
         </button>
       </div>
       {open && (
-        <div id={panelId} className="mt-1 mb-1 rounded-lg bg-sunken p-3 text-sm wrap-anywhere">
+        <div id={panelId} className="mt-2 mb-1 rounded-lg bg-sunken p-4 text-sm wrap-anywhere">
           {open === "why" && <Answers reasons={reasons} field="why" />}
           {open === "help" && <Answers reasons={reasons} field="help" />}
           {open === "message" && <FollowUpMessage card={card} />}

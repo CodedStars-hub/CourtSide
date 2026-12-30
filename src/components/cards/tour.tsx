@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { buttonStyles, panelStyles } from "@/components/ui/styles";
+import { buttonStyles } from "@/components/ui/styles";
 
 const steps = [
   {
@@ -38,10 +38,10 @@ export function Tour({ onDone }: { onDone: () => void }) {
   return (
     <section
       aria-label="Quick tour"
-      className={`p-3 sm:flex sm:items-center sm:gap-6 sm:px-4 ${panelStyles}`}
+      className="rounded-xl bg-sunken p-3.5 sm:flex sm:items-center sm:gap-6 sm:p-5"
     >
       <div aria-live="polite" className="sm:flex-1">
-        <p className="font-semibold">{steps[step].title}</p>
+        <p className="font-medium">{steps[step].title}</p>
         <p className="text-sm text-muted">{steps[step].text}</p>
       </div>
       <div className="mt-1 flex items-center gap-4 sm:mt-0">

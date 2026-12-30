@@ -15,10 +15,10 @@ export function HiddenRow({
   const { main } = card;
   const name = `${main.repo.fullName} #${main.number}`;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 px-4 py-2 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 py-2.5 text-sm">
       <div className="min-w-0 flex-1 basis-60 wrap-anywhere">
         <p>
-          <span className="font-semibold">{name}</span>{" "}
+          <span className="font-medium">{name}</span>{" "}
           <span className="text-muted">{main.title}</span>
         </p>
         <p className="text-muted">{text}</p>
