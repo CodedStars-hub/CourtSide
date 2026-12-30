@@ -62,6 +62,8 @@ export interface Repo {
   /** "owner/name" */
   fullName: string;
   url: string;
+  /** The owner's picture on GitHub. */
+  avatarUrl?: string | null;
   /** The signed-in user owns this repo. */
   isMine: boolean;
 }
@@ -141,6 +143,8 @@ export interface WorkItem {
    * empty. Used for closed and merged items. "partial": some details failed.
    */
   detail: "full" | "partial" | "light";
+  /** Set when GitHub did not send the details, so these are the ones read at this time. */
+  staleSince?: string;
 }
 
 // ---------- What the server sends to the browser ----------
@@ -188,16 +192,27 @@ export type Label = "Reply" | "Fix" | "Start" | "Follow up" | "Take a look";
 /** Lanes that ask me to act. */
 export type ActionLane = "do-now" | "do-soon";
 
+/** What someone wrote, shortened. */
+export interface Quote {
+  /** A login, without the "@". */
+  by: string;
+  text: string;
+}
+
 export interface Reason {
   rule: RuleId;
   lane: ActionLane;
   label: Label;
-  /** What to do, in one everyday sentence. May quote a comment. */
+  /** The task as a short order, such as "Reply to @maya". This is what people see first. */
+  action: string;
+  /** What happened, in one everyday sentence. May quote a comment. */
   text: string;
+  /** The comment behind it, with room for more words than `text`. */
+  quote: Quote | null;
   /** Answers "Why is this here?" */
   why: string;
-  /** Answers "How do I fix this?" */
-  help: string | null;
+  /** How to do it, one step each. */
+  steps: string[];
   /** The exact comment, review, checks tab or conflict. */
   url: string;
   /** Button text, such as "Open comment". */
@@ -320,9 +335,7 @@ export interface ProgramProgress {
   daysLeft: number;
 }
 
-// ---------- Filters ----------
-
-export type ItemKind = "pr" | "issue";
+// ---------- Progress ----------
 
 export type Progress =
   | "draft"
@@ -334,31 +347,6 @@ export type Progress =
   | "pr-linked"
   | "merged"
   | "closed";
-
-export type SortBy = "urgent" | "waiting" | "updated" | "closest";
-
-export interface FilterState {
-  search: string;
-  kind: "all" | ItemKind;
-  labels: Label[];
-  /** "owner" for an organization or "owner/name" for one repo. */
-  projects: string[];
-  /** Program ids, or "none". */
-  programs: string[];
-  roles: MyRole[];
-  progress: Progress[];
-  /** Waiting for more than this many days. */
-  waitingOver: 3 | 7 | 14 | null;
-  /** Level names, such as "Easy". */
-  difficulty: string[];
-  githubLabels: string[];
-  deadlineThisWeek: boolean;
-  snoozed: boolean;
-  /** "YYYY-MM-DD", used by My work for merged and closed dates. */
-  from: string | null;
-  to: string | null;
-  sort: SortBy;
-}
 
 // ---------- Preferences ----------
 
@@ -372,12 +360,10 @@ export interface Preferences {
   snoozes: Record<string, Snooze>;
   /** "Not my turn": card id -> the item's updatedAt when it was hidden. */
   notMyTurn: Record<string, string>;
-  savedViews: { name: string; query: string }[];
   /** Days to wait before following up, by repo in lower case. Overrides the repo's median. */
   followUpDays: Record<string, number>;
   /** Item id -> how many follow-up messages were copied. */
   followUpsSent: Record<string, number>;
   /** When News was last seen. */
   lastVisitAt: string | null;
-  tourDone: boolean;
 }
