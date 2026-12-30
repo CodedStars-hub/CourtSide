@@ -4,15 +4,7 @@ import type { Revision } from "../revision";
 import { parsePreferences } from "../schema";
 import { ChangedElsewhereError, type SavedPreferences } from "../types";
 import { getDatabase, type Database } from "./client";
-import {
-  corrections,
-  followUps,
-  programChoices,
-  savedViews,
-  settings,
-  snoozes,
-  users,
-} from "./schema";
+import { corrections, followUps, programChoices, settings, snoozes, users } from "./schema";
 
 export async function loadPreferences(
   userId: number,
@@ -30,11 +22,6 @@ export async function loadPreferences(
         .select()
         .from(corrections)
         .where(eq(corrections.userId, userId));
-      const viewRows = await tx
-        .select()
-        .from(savedViews)
-        .where(eq(savedViews.userId, userId))
-        .orderBy(asc(savedViews.position));
       const choiceRows = await tx
         .select()
         .from(programChoices)
@@ -60,11 +47,9 @@ export async function loadPreferences(
         programOverrides: overrides,
         snoozes: Object.fromEntries(snoozeRows.map((row) => [row.cardId, toSnooze(row)])),
         notMyTurn: Object.fromEntries(correctionRows.map((row) => [row.cardId, row.itemUpdatedAt])),
-        savedViews: viewRows.map(({ name, query }) => ({ name, query })),
         followUpDays: setting.followUpDays,
         followUpsSent: Object.fromEntries(followUpRows.map((row) => [row.itemId, row.sentCount])),
         lastVisitAt: setting.lastVisitAt,
-        tourDone: setting.tourDone,
       });
       return { preferences, revision: user.revision };
     },
@@ -94,7 +79,6 @@ export async function savePreferences(
 
     const newSettings = {
       lastVisitAt: preferences.lastVisitAt,
-      tourDone: preferences.tourDone,
       followUpDays: preferences.followUpDays,
     };
     await tx
@@ -117,15 +101,6 @@ export async function savePreferences(
       itemUpdatedAt,
     }));
     if (correctionRows.length > 0) await tx.insert(corrections).values(correctionRows);
-
-    await tx.delete(savedViews).where(eq(savedViews.userId, userId));
-    const viewRows = preferences.savedViews.map(({ name, query }, position) => ({
-      userId,
-      position,
-      name,
-      query,
-    }));
-    if (viewRows.length > 0) await tx.insert(savedViews).values(viewRows);
 
     await tx.delete(programChoices).where(eq(programChoices.userId, userId));
     const choiceRows = toChoiceRows(userId, preferences);

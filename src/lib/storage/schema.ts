@@ -31,13 +31,9 @@ const programOverrides = record(programId, record(itemId, z.enum(["include", "ex
 const snooze = z.union([z.object({ until: isoDate }), z.object({ untilChangeSince: isoDate })]);
 const snoozes = record(itemId, snooze, MAX_ENTRIES.snoozes);
 const notMyTurn = record(itemId, isoDate, MAX_ENTRIES.notMyTurn);
-const savedViews = z
-  .array(z.object({ name: text(80), query: text(2000).or(z.literal("")) }))
-  .max(50);
 const followUpDays = record(itemId, z.int().min(1).max(365), 500);
 const followUpsSent = record(itemId, z.int().min(0).max(1000), MAX_ENTRIES.followUpsSent);
 const lastVisitAt = isoDate.nullable();
-const tourDone = z.boolean();
 
 /** Strict: used by the API, which refuses anything that does not fit. */
 export const preferencesSchema = z.object({
@@ -45,11 +41,9 @@ export const preferencesSchema = z.object({
   programOverrides,
   snoozes,
   notMyTurn,
-  savedViews,
   followUpDays,
   followUpsSent,
   lastVisitAt,
-  tourDone,
 });
 
 /** Forgiving: a field that is missing or damaged falls back, and the others are kept. */
@@ -58,11 +52,9 @@ const forgivingSchema = z.object({
   programOverrides: programOverrides.catch(() => ({})),
   snoozes: snoozes.catch(() => ({})),
   notMyTurn: notMyTurn.catch(() => ({})),
-  savedViews: savedViews.catch(() => []),
   followUpDays: followUpDays.catch(() => ({})),
   followUpsSent: followUpsSent.catch(() => ({})),
   lastVisitAt: lastVisitAt.catch(null),
-  tourDone: tourDone.catch(false),
 });
 
 export function parsePreferences(value: unknown): Preferences {

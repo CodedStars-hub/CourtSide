@@ -1,13 +1,4 @@
-import {
-  bigint,
-  boolean,
-  integer,
-  jsonb,
-  pgTable,
-  primaryKey,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { bigint, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Never store the GitHub token or anyone's comments here.
@@ -35,7 +26,6 @@ const userId = () =>
 export const settings = pgTable("settings", {
   userId: userId().primaryKey(),
   lastVisitAt: text("last_visit_at"),
-  tourDone: boolean("tour_done").notNull(),
   /** Repo in lower case -> days to wait before following up. */
   followUpDays: jsonb("follow_up_days").$type<Record<string, number>>().notNull(),
 });
@@ -61,17 +51,6 @@ export const corrections = pgTable(
     itemUpdatedAt: text("item_updated_at").notNull(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.cardId] })],
-);
-
-export const savedViews = pgTable(
-  "saved_views",
-  {
-    userId: userId(),
-    position: integer().notNull(),
-    name: text().notNull(),
-    query: text().notNull(),
-  },
-  (table) => [primaryKey({ columns: [table.userId, table.position] })],
 );
 
 /** Joining a program is a row with an empty item id. Other rows add or remove one item. */
