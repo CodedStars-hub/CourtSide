@@ -14,14 +14,9 @@ export const samplePreferences: Preferences = {
     "acme/app#4": { untilChangeSince: "2027-01-01T09:30:00Z" },
   },
   notMyTurn: { "acme/app#5": "2027-01-02T10:00:00Z" },
-  savedViews: [
-    { name: "Waiting a week", query: "waiting=7" },
-    { name: "Everything", query: "" },
-  ],
   followUpDays: { "acme/app": 5 },
   followUpsSent: { "acme/app#6": 2 },
   lastVisitAt: "2027-01-03T08:00:00Z",
-  tourDone: true,
 };
 
 /** An empty in-memory database with the real migrations applied. */

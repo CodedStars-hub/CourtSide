@@ -51,8 +51,10 @@ describe("serverStore", () => {
     const fetchMock = stubFetch(() => Response.json({ ok: true }));
     const store = serverStore("sam");
     await store.save(samplePreferences, "r2", ["r1"]);
-    const manyViews = Array.from({ length: 50 }, () => ({ name: "v", query: "q".repeat(2000) }));
-    await store.save({ ...samplePreferences, savedViews: manyViews }, "r3", ["r2"]);
+    const notMyTurn = Object.fromEntries(
+      Array.from({ length: 2000 }, (_, n) => [`acme/app#${n}`, "2027-01-02T10:00:00Z"]),
+    );
+    await store.save({ ...samplePreferences, notMyTurn }, "r3", ["r2"]);
     expect(fetchMock.mock.calls.map(([, init]) => init.keepalive)).toEqual([true, false]);
   });
 

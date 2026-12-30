@@ -21,7 +21,8 @@ describe("parsePreferences", () => {
   });
 
   it("fills in fields that did not exist when the data was saved", () => {
-    expect(parsePreferences({ tourDone: true })).toEqual({ ...defaultPreferences, tourDone: true });
+    const saved = { followUpDays: { "acme/app": 5 } };
+    expect(parsePreferences(saved)).toEqual({ ...defaultPreferences, ...saved });
   });
 
   it("does not share the empty lists between results", () => {
@@ -43,11 +44,11 @@ describe("preferencesSchema", () => {
   );
 
   it.each([
-    ["a missing field", { tourDone: undefined }],
+    ["a missing field", { joinedPrograms: undefined }],
     ["too many entries", { snoozes: tooManySnoozes }],
-    ["a long name", { savedViews: [{ name: "x".repeat(81), query: "" }] }],
+    ["a long name", { joinedPrograms: ["x".repeat(61)] }],
     ["an empty snooze", { snoozes: { "acme/app#1": {} } }],
-    ["a zero character", { savedViews: [{ name: "a\0b", query: "" }] }],
+    ["a zero character", { joinedPrograms: ["a\0b"] }],
     ["an unknown choice", { programOverrides: { swoc: { "acme/app#1": "maybe" } } }],
     ["zero follow-up days", { followUpDays: { "acme/app": 0 } }],
   ])("refuses %s", (_name, change) => {
