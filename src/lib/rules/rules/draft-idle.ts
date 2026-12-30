@@ -14,8 +14,13 @@ export const draftIdle: Rule = {
     if (days < IDLE_AFTER_DAYS) return null;
     return {
       label: "Fix",
+      action: "Finish your draft",
       text: `Your draft has been quiet for ${dayCount(days)}. Finish it, or close it if plans changed.`,
-      help: '1. Push what is left. 2. Press "Ready for review". 3. If you are stuck, ask a question in a comment.',
+      steps: [
+        "Push what is left.",
+        'Press "Ready for review".',
+        "If you are stuck, ask a question in a comment.",
+      ],
       url: item.url,
       linkText: "Open draft",
       since: myLastActionAt,

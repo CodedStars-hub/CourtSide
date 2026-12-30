@@ -14,11 +14,19 @@ export const checksFailing: Rule = {
     const [first] = failing;
     return {
       label: "Fix",
+      action:
+        failing.length === 1
+          ? `Fix the failing "${first.name}" check`
+          : `Fix ${failing.length} failing checks`,
       text:
         failing.length === 1
           ? `The "${first.name}" check is failing.`
           : `${failing.length} checks are failing, starting with "${first.name}".`,
-      help: "1. Open the check and find the first error. 2. Run the same command on your computer. 3. Fix it and push.",
+      steps: [
+        "Open the check and find the first error.",
+        "Run the same command on your computer.",
+        "Fix it and push.",
+      ],
       url: first.url ?? `${item.url}/checks`,
       linkText: "Open checks",
       since: first.completedAt ?? myPr!.lastPushAt ?? item.updatedAt,

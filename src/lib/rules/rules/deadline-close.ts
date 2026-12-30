@@ -41,8 +41,10 @@ export const deadlineClose: Rule = {
       if (task) {
         return {
           label: task.label,
+          action: task.action,
+          quote: task.quote,
           text: `${ends}. ${earlier.length === 1 ? "One thing is left" : "Next step"}: ${task.text}`,
-          help: task.help ?? undefined,
+          steps: task.steps,
           url: task.url,
           linkText: task.linkText,
           since: task.since,
@@ -51,8 +53,9 @@ export const deadlineClose: Rule = {
       }
       return {
         label: "Follow up",
+        action: "Ask for this to be merged",
         text: `${ends}. This is approved, so ask for it to be merged.`,
-        help: "1. Copy the message. 2. Post it as a comment on the pull request.",
+        steps: ["Copy the message.", "Post it as a comment on the pull request."],
         url: item.url,
         linkText: "Open pull request",
         since: waitingSince,

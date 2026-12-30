@@ -11,10 +11,15 @@ export const mergeConflict: Rule = {
     return {
       lane: approved ? "do-now" : "do-soon",
       label: "Fix",
+      action: "Resolve the merge conflict",
       text: approved
         ? "This is approved, but a conflict stops it from being merged."
         : "This has a conflict with the main branch.",
-      help: "1. Get the latest main branch. 2. Merge it into your branch and choose which lines to keep. 3. Test, then push.",
+      steps: [
+        "Get the latest main branch.",
+        "Merge it into your branch and choose which lines to keep.",
+        "Test, then push.",
+      ],
       url: `${item.url}/conflicts`,
       linkText: "Open conflict",
       // GitHub does not say when a conflict began, so this is the closest safe guess.

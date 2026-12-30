@@ -1,7 +1,7 @@
 import type { Facts } from "../facts";
 import { lastHumanComment, sameLogin } from "../facts";
 import type { Rule } from "../rule";
-import { isCommandOnly, isPraiseOnly, quoteFrom } from "../text";
+import { isCommandOnly, isPraiseOnly, quoteFrom, quoteOf } from "../text";
 import { isAfter } from "../time";
 
 /** Open review threads where a maintainer spoke last. */
@@ -33,11 +33,20 @@ export const unresolvedThreads: Rule = {
       .reduce((a, b) => (isAfter(a.createdAt, b.createdAt) ? b : a));
     return {
       label: "Fix",
+      action:
+        threads.length === 1
+          ? `Answer @${oldest.author.login}'s code comment`
+          : `Answer ${threads.length} code comments`,
+      quote: quoteOf(oldest.author.login, oldest.body),
       text:
         threads.length === 1
           ? quoteFrom(oldest.author.login, oldest.body)
           : `${threads.length} review comments are waiting for you. The first is from @${oldest.author.login}.`,
-      help: "1. Open the comment. 2. Change the code, or reply with your reason. 3. Mark it resolved if the project allows that.",
+      steps: [
+        "Open the comment.",
+        "Change the code, or reply with your reason.",
+        "Mark it resolved if the project allows that.",
+      ],
       url: oldest.url,
       linkText: "Open review comment",
       since: oldest.createdAt,

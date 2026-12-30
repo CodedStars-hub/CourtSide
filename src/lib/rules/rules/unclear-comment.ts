@@ -1,5 +1,5 @@
 import type { Rule } from "../rule";
-import { isPraiseOnly, needsAnAnswer, quoteFrom } from "../text";
+import { isPraiseOnly, needsAnAnswer, quoteFrom, quoteOf } from "../text";
 
 export const unclearComment: Rule = {
   id: "unclear-comment",
@@ -12,6 +12,12 @@ export const unclearComment: Rule = {
     if (!message) return null;
     return {
       label: "Take a look",
+      action: `Read @${message.by}'s comment`,
+      quote: quoteOf(message.by, message.body),
+      steps: [
+        "Open the comment on GitHub.",
+        "Reply if they need something. If not, mark this as done.",
+      ],
       text: quoteFrom(message.by, message.body),
       url: message.url,
       linkText: "Open comment",

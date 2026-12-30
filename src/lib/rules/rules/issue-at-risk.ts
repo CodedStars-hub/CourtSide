@@ -31,8 +31,9 @@ function findOtherPullRequest({ item, ctx, myLastActionAt }: Facts): Finding | n
   if (!other) return null;
   return {
     label: "Take a look",
+    action: `Talk to @${other.author.login} about this issue`,
     text: `@${other.author.login} opened a pull request for the issue you are assigned to.`,
-    help: "1. Look at their pull request. 2. Comment on the issue to agree who will finish it.",
+    steps: ["Look at their pull request.", "Comment on the issue to agree who will finish it."],
     url: other.url,
     linkText: "Open their PR",
     since: other.createdAt,
@@ -67,8 +68,12 @@ function findTimeLimit({ item, ctx, myLastActionAt }: Facts): Finding | null {
 
   return {
     label: "Take a look",
+    action: "Share an update to keep this issue",
     text: "The time limit for this issue is close. Share an update to keep it.",
-    help: "1. Read the comment about the time limit. 2. Open a draft pull request, or comment with your progress.",
+    steps: [
+      "Read the comment about the time limit.",
+      "Open a draft pull request, or comment with your progress.",
+    ],
     url: notice.url,
     linkText: "Open comment",
     since: nearFrom,

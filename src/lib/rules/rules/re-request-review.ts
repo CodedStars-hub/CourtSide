@@ -29,8 +29,13 @@ export const reRequestReview: Rule = {
     if (threadsAwaitingMe(facts).length > 0) return null;
     return {
       label: "Follow up",
+      action: `Ask @${reviewer} to review again`,
       text: `You pushed your changes. Ask @${reviewer} to review again.`,
-      help: "1. Open the pull request. 2. Next to the reviewer's name, press the button with two arrows. 3. If you cannot see it, leave a short comment.",
+      steps: [
+        "Open the pull request.",
+        "Next to the reviewer's name, press the button with two arrows.",
+        "If you cannot see it, leave a short comment.",
+      ],
       url: item.url,
       linkText: "Open pull request",
       since: pushedAt,
