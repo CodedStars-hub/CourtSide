@@ -39,7 +39,7 @@ export function FollowUpMessage({ card }: { card: Card }) {
           about your work. It is fine to leave this one and move on to something else.
         </p>
       )}
-      <blockquote className="border-l-4 border-line-strong pl-3">{message}</blockquote>
+      <blockquote className="border-l-2 border-line-strong pl-4">{message}</blockquote>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="button" onClick={copy} className={buttonStyles.secondary}>
           <Icon name="copy" />
