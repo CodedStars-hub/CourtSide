@@ -1,38 +1,39 @@
 @import "tailwindcss";
 
 /*
+ * The look: white space and hairlines instead of boxes, near-black for actions, and one
+ * bright color, the ball, for "your turn". Grass green appears on the start page and in charts.
+ *
  * Colors come in light/dark pairs. `light-dark()` picks one from `color-scheme`,
  * which follows the system unless the user chose a theme in the profile menu.
- * Every text and background pair used here meets WCAG AA (4.5:1).
+ * Text and background pairs meet WCAG AA (4.5:1).
  */
 :root {
   color-scheme: light dark;
 
-  --page: light-dark(#f3f6f8, #0d151c);
-  --surface: light-dark(#ffffff, #15202a);
-  --sunken: light-dark(#e8edf1, #0a1117);
-  --ink: light-dark(#13202b, #e7eef4);
-  --muted: light-dark(#4d5d6b, #a2b3c1);
-  --line: light-dark(#d5dde4, #2a3a47);
-  --line-strong: light-dark(#7d8d9a, #6b7f8f);
+  --page: light-dark(#ffffff, #101112);
+  --surface: light-dark(#ffffff, #18191b);
+  --sunken: light-dark(#f6f6f5, #1b1c1e);
+  --ink: light-dark(#171717, #ededeb);
+  --muted: light-dark(#666664, #a3a3a0);
+  --line: light-dark(#ebebe9, #28292c);
+  --line-strong: light-dark(#cfcfcc, #46484c);
+
+  /* Main buttons: near-black on light, near-white on dark. */
+  --action: light-dark(#171717, #ededeb);
+  --on-action: light-dark(#ffffff, #101112);
 
   /* The court, and the ball that marks your turn. */
-  --court: light-dark(#1d5c87, #86c5ee);
-  --on-court: light-dark(#ffffff, #0b1a25);
-  --court-floor: light-dark(#1d5c87, #1a4664);
-  --court-out: light-dark(#17496c, #12344b);
-  --ball: #d6f03f;
+  --court: light-dark(#1f6048, #7cc4a4);
+  --court-floor: #1f5f48;
+  --court-out: #174a38;
+  --ball: #d9ef45;
 
-  --reply: light-dark(#17527b, #9bd0f3);
-  --reply-soft: light-dark(#ddecf7, #17364b);
-  --fix: light-dark(#a3271c, #ffb1a6);
-  --fix-soft: light-dark(#fce5e1, #4a201c);
-  --start: light-dark(#1c6238, #98dcb0);
-  --start-soft: light-dark(#dcf1e3, #173c26);
-  --follow: light-dark(#7a4a00, #f2c778);
-  --follow-soft: light-dark(#fbecd0, #432f0e);
-  --look: light-dark(#5b3a8c, #cfb8f5);
-  --look-soft: light-dark(#ece4f8, #33254b);
+  --reply: light-dark(#2159a3, #96bdf0);
+  --fix: light-dark(#b0372a, #f2a297);
+  --start: light-dark(#1f6b48, #8bcfab);
+  --follow: light-dark(#885600, #e3b768);
+  --look: light-dark(#6547a0, #c0aaec);
 }
 
 :root[data-theme="light"] {
@@ -50,22 +51,18 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
   --color-court: var(--court);
-  --color-on-court: var(--on-court);
   --color-court-floor: var(--court-floor);
   --color-court-out: var(--court-out);
   --color-ball: var(--ball);
   --color-reply: var(--reply);
-  --color-reply-soft: var(--reply-soft);
   --color-fix: var(--fix);
-  --color-fix-soft: var(--fix-soft);
   --color-start: var(--start);
-  --color-start-soft: var(--start-soft);
   --color-follow: var(--follow);
-  --color-follow-soft: var(--follow-soft);
   --color-look: var(--look);
-  --color-look-soft: var(--look-soft);
-  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
 }
 
 body {
@@ -75,20 +72,34 @@ body {
 }
 
 h1,
-h2,
-h3 {
+h2 {
   text-wrap: balance;
 }
 
-/* Page titles and the logo use Archivo's wide cut, like scoreboard lettering. */
-.font-wide {
-  font-stretch: 118%;
-  font-weight: 750;
-  letter-spacing: -0.015em;
+h3,
+p {
+  text-wrap: pretty;
+}
+
+/* One arrow for every dropdown, instead of each browser's own. */
+select {
+  appearance: none;
+  padding-right: 2rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23888886' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 0.6rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
+}
+
+/* Titles and large figures. */
+.font-display {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
 }
 
 :focus-visible {
-  outline: 3px solid var(--court);
+  outline: 2px solid var(--court);
   outline-offset: 2px;
   border-radius: 4px;
 }
