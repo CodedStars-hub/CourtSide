@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { inputStyles } from "@/components/ui/styles";
+import { linkStyles, sectionTitle } from "@/components/ui/styles";
 import {
   lastTwelveMonths,
   monthName,
@@ -23,76 +23,63 @@ export function MonthChart({ byMonth, now }: { byMonth: MonthCount[]; now: strin
   const allMonths = byMonth.filter(({ count }) => count > 0).reverse();
 
   return (
-    <div>
-      <label className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <span className="text-muted">Show</span>
-        <span className="w-44">
-          <select
-            value={period}
-            onChange={(event) => setPeriod(event.target.value)}
-            className={inputStyles}
-          >
-            <option value={RECENT}>Last 12 months</option>
-            {years.map((year) => (
-              <option key={year}>{year}</option>
-            ))}
-          </select>
-        </span>
-      </label>
-
-      <figure className="mt-4">
-        <div
-          role="img"
-          aria-label={`Column chart, ${monthName(months[0].month, "long")} to ${monthName(months[11].month, "long")}: ${plural(shownTotal, "merged pull request")}. The table below has every number.`}
+    <section aria-labelledby="months" className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h2 id="months" className={sectionTitle}>
+          Merged each month
+        </h2>
+        <select
+          aria-label="Months to show"
+          value={period}
+          onChange={(event) => setPeriod(event.target.value)}
+          className="min-h-12 rounded-xl bg-surface px-4 text-base"
         >
-          <ol className="flex h-44 items-end border-b border-line-strong">
-            {months.map(({ month, count }) => (
-              <li
-                key={month}
-                className="flex h-full min-w-0 flex-1 flex-col items-center justify-end"
-              >
-                {count > 0 && (
-                  <>
-                    <span className="text-xs font-medium tabular-nums">{count}</span>
-                    <span
-                      className="mt-1 w-3/5 max-w-9 shrink-0 rounded-t bg-court"
-                      // 85% leaves room for the number above the tallest column.
-                      style={{ height: `${(count / highest) * 85}%` }}
-                    />
-                  </>
-                )}
-              </li>
-            ))}
-          </ol>
-          <ol className="flex pt-1.5 text-[0.6875rem] text-muted sm:text-xs">
-            {months.map(({ month }) => (
-              <li key={month} className="min-w-0 flex-1 text-center">
-                {monthName(month, "short")}
-              </li>
-            ))}
-          </ol>
-        </div>
-        <figcaption className="mt-3 text-sm text-muted">
-          {period === RECENT
-            ? `${plural(shownTotal, "merge")} in the last 12 months.`
-            : `${plural(shownTotal, "merge")} in ${period}.`}
-        </figcaption>
-      </figure>
+          <option value={RECENT}>Last 12 months</option>
+          {years.map((year) => (
+            <option key={year}>{year}</option>
+          ))}
+        </select>
+      </div>
 
-      <details className="mt-1">
-        <summary className="flex min-h-11 items-center text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-ink">
-          See every month as a table
+      <div
+        role="img"
+        aria-label={`Column chart, ${monthName(months[0].month, "long")} to ${monthName(months[11].month, "long")}: ${plural(shownTotal, "merged pull request")}. The table below has every number.`}
+        className="mt-6"
+      >
+        <ol className="flex h-60 items-end gap-1.5 text-muted sm:gap-3">
+          {months.map(({ month, count }) => (
+            <li
+              key={month}
+              className="flex h-full min-w-0 flex-1 flex-col items-center justify-end text-[0.9375rem]"
+            >
+              {count > 0 && (
+                <span className="font-semibold text-ink tabular-nums sm:text-base">{count}</span>
+              )}
+              <span
+                className={`mt-1 w-full max-w-12 shrink-0 rounded-t-lg rounded-b-sm ${count ? "bg-done" : "h-0.75 bg-line-strong"}`}
+                // 74% leaves room for the number above the tallest column and the month below.
+                style={count ? { height: `${(count / highest) * 74}%` } : undefined}
+              />
+              {/* One letter on phones, where twelve short names do not fit. */}
+              <span className="mt-2 sm:hidden">{monthName(month, "short")[0]}</span>
+              <span className="mt-2 hidden sm:block">{monthName(month, "short")}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <details className="mt-3">
+        <summary className={`inline-flex min-h-11 items-center text-muted ${linkStyles}`}>
+          See the numbers as a table
         </summary>
-        <table className="mt-1 w-full max-w-sm text-sm">
-          <caption className="pb-2 text-left text-muted">
-            Months with no merges are left out.
-          </caption>
+        <table className="mt-1 w-full max-w-sm">
+          <caption className="sr-only">Months with no merges are left out.</caption>
           <thead>
             <tr className="border-b border-line-strong text-left">
-              <th scope="col" className="py-2 font-medium">
+              <th scope="col" className="py-2.5 font-medium">
                 Month
               </th>
-              <th scope="col" className="py-2 text-right font-medium">
+              <th scope="col" className="py-2.5 text-right font-medium">
                 Merged
               </th>
             </tr>
@@ -100,15 +87,15 @@ export function MonthChart({ byMonth, now }: { byMonth: MonthCount[]; now: strin
           <tbody>
             {allMonths.map(({ month, count }) => (
               <tr key={month} className="border-b border-line">
-                <th scope="row" className="py-2 text-left font-normal">
+                <th scope="row" className="py-2.5 text-left font-normal">
                   {monthName(month, "long")}
                 </th>
-                <td className="py-2 text-right tabular-nums">{count}</td>
+                <td className="py-2.5 text-right tabular-nums">{count}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </details>
-    </div>
+    </section>
   );
 }

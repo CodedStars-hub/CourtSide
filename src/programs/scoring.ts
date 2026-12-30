@@ -1,4 +1,5 @@
 import type {
+  Card,
   Program,
   ProgramEntry,
   ProgramLevel,
@@ -165,4 +166,15 @@ function includesRepo(projects: string[], fullName: string): boolean {
     repoSets.set(projects, repos);
   }
   return repos.has(fullName.toLowerCase());
+}
+
+/** The joined programs that any part of this card belongs to. */
+export function programsOf(
+  card: Card,
+  programs: Program[],
+  overrides: ProgramOverrides,
+): Program[] {
+  return programs.filter((program) =>
+    [card.main, ...card.related].some((item) => isInProgram(program, item, overrides)),
+  );
 }

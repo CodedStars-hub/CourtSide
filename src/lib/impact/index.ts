@@ -1,19 +1,19 @@
-import type { WorkItem } from "@/lib/types";
+import type { Repo, WorkItem } from "@/lib/types";
 
-export interface RepoCount {
-  fullName: string;
+export interface ProjectCount {
+  repo: Repo;
   count: number;
 }
 
 export interface Impact {
   /** Merged PRs in other people's repos. */
   total: number;
-  organizations: number;
-  byOrg: { owner: string; count: number; repos: RepoCount[] }[];
+  /** Most merges first. */
+  projects: ProjectCount[];
   /** "YYYY-MM" in UTC, oldest first, with empty months filled in. */
   byMonth: { month: string; count: number }[];
   /** Merged PRs in my own repos, kept apart so the total stays honest. */
-  ownRepos: { total: number; repos: RepoCount[] };
+  own: { total: number; projects: ProjectCount[] };
 }
 
 export function getImpact(items: WorkItem[]): Impact {
@@ -22,35 +22,24 @@ export function getImpact(items: WorkItem[]): Impact {
   );
   const own = merged.filter((item) => item.repo.isMine);
   const others = merged.filter((item) => !item.repo.isMine);
-  const byOrg = countByOrg(others);
 
   return {
     total: others.length,
-    organizations: byOrg.length,
-    byOrg,
+    projects: countByProject(others),
     byMonth: countByMonth(others),
-    ownRepos: { total: own.length, repos: countByRepo(own) },
+    own: { total: own.length, projects: countByProject(own) },
   };
 }
 
-function countByOrg(items: WorkItem[]): Impact["byOrg"] {
-  const groups = new Map<string, WorkItem[]>();
-  for (const item of items) {
-    groups.set(item.repo.owner, [...(groups.get(item.repo.owner) ?? []), item]);
+function countByProject(items: WorkItem[]): ProjectCount[] {
+  const projects = new Map<string, ProjectCount>();
+  for (const { repo } of items) {
+    const count = projects.get(repo.fullName)?.count ?? 0;
+    projects.set(repo.fullName, { repo, count: count + 1 });
   }
-  return [...groups]
-    .map(([owner, group]) => ({ owner, count: group.length, repos: countByRepo(group) }))
-    .sort((a, b) => b.count - a.count || a.owner.localeCompare(b.owner));
-}
-
-function countByRepo(items: WorkItem[]): RepoCount[] {
-  const counts = new Map<string, number>();
-  for (const item of items) {
-    counts.set(item.repo.fullName, (counts.get(item.repo.fullName) ?? 0) + 1);
-  }
-  return [...counts]
-    .map(([fullName, count]) => ({ fullName, count }))
-    .sort((a, b) => b.count - a.count || a.fullName.localeCompare(b.fullName));
+  return [...projects.values()].sort(
+    (a, b) => b.count - a.count || a.repo.fullName.localeCompare(b.repo.fullName),
+  );
 }
 
 function countByMonth(items: WorkItem[]): Impact["byMonth"] {

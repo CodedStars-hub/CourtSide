@@ -2,14 +2,14 @@
 
 import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
-import { buttonStyles } from "@/components/ui/styles";
+import { buttonStyles, sectionTitle } from "@/components/ui/styles";
 import { usePreferences } from "@/lib/storage/use-preferences";
 import type { ProgramEntry, ProgramProgress, WorkItem } from "@/lib/types";
 import { AddPullRequest } from "./add-pull-request";
 import { itemsToAdd, removedItems, setChoice } from "./choices";
-import { EntryRow } from "./entry-row";
+import { EntryCard } from "./entry-card";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 12;
 
 const statusOrder: ProgramEntry["status"][] = ["counts", "open", "outside-season", "closed"];
 
@@ -42,16 +42,16 @@ export function ProgramEntries({
 
   return (
     <div className="mt-12">
-      <h3 ref={heading} tabIndex={-1} className="font-semibold outline-none">
+      <h3 ref={heading} tabIndex={-1} className={`outline-none ${sectionTitle}`}>
         Your pull requests
       </h3>
-      <p role="status" className="text-sm wrap-anywhere text-muted">
+      <p role="status" className={message ? "mt-1.5 wrap-anywhere text-muted" : undefined}>
         {message}
       </p>
 
       {sharedWarnings.map((warning) => (
-        <p key={warning} className="mt-1 flex gap-2 text-sm text-muted">
-          <Icon name="warning" className="mt-0.5 size-4 text-follow" />
+        <p key={warning} className="mt-2 flex gap-2.5">
+          <Icon name="warning" className="mt-0.5 size-5 text-turn" />
           {warning}
         </p>
       ))}
@@ -59,16 +59,14 @@ export function ProgramEntries({
       {entries.length === 0 ? (
         <div className="py-4 text-muted">
           <p className="max-w-prose">
-            Nothing here yet. When you open a pull request in one of the {program.projects.length}{" "}
-            {program.shortName} projects, it shows up here by itself, with its points and anything
-            that is missing.
+            Nothing here yet. Pull requests in the {program.projects.length} {program.shortName}{" "}
+            projects show up here by themselves. Is one missing? Add it by hand below.
           </p>
-          <p className="mt-2 max-w-prose">Is one missing? Add it by hand below.</p>
         </div>
       ) : (
-        <ul className="mt-3 divide-y divide-line border-t border-line">
+        <ul className="mt-5.5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,18.25rem),1fr))] gap-5.5">
           {entries.slice(0, limit).map((entry) => (
-            <EntryRow
+            <EntryCard
               key={entry.item.id}
               entry={entry}
               sharedWarnings={sharedWarnings}
@@ -84,18 +82,18 @@ export function ProgramEntries({
         <button
           type="button"
           onClick={() => setLimit(limit + PAGE_SIZE)}
-          className={`mb-4 ${buttonStyles.secondary}`}
+          className={`mt-7 ${buttonStyles.secondary}`}
         >
           Show {Math.min(PAGE_SIZE, entries.length - limit)} more
         </button>
       )}
 
       {removed.length > 0 && (
-        <div className="border-t border-line py-4">
-          <h4 className="text-sm font-medium">Removed by you</h4>
+        <div className="mt-7">
+          <h4 className="font-semibold">Removed by you</h4>
           <ul className="mt-1">
             {removed.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-4 text-sm">
+              <li key={item.id} className="flex items-center justify-between gap-4">
                 <span className="min-w-0 wrap-anywhere text-muted">
                   {item.title} ({item.repo.fullName} #{item.number})
                 </span>
@@ -113,7 +111,7 @@ export function ProgramEntries({
         </div>
       )}
 
-      <div className="border-t border-line pt-2">
+      <div className="mt-7">
         <AddPullRequest
           items={itemsToAdd(progress, items)}
           onAdd={(item) => choose(item, "include", "Added")}
