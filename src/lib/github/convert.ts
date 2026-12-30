@@ -77,6 +77,7 @@ function toRepo(raw: RawListItem["repository"], me: string): Repo {
     name,
     fullName: raw.nameWithOwner,
     url: raw.url,
+    avatarUrl: raw.owner.avatarUrl,
     isMine: sameLogin(owner, me),
   };
 }
