@@ -11,7 +11,8 @@ test("shows points as an estimate, with a link to the rules", async ({ page }) =
   await expect(panel.getByText("Estimate. The official leaderboard decides.")).toBeVisible();
   await expect(panel.getByRole("progressbar", { name: /Certificate/ })).toBeVisible();
   await expect(panel.getByRole("link", { name: "Official rules" })).toBeVisible();
-  await expect(panel.getByText(/Rules last checked on/)).toBeVisible();
+  await expect(panel.getByText(/Last checked on/)).toBeVisible();
+  await expect(panel.getByText("Could earn 30 points")).toBeVisible();
 });
 
 test("leaves and joins, and remembers it", async ({ page }) => {
@@ -37,6 +38,13 @@ test("finds a pull request, adds it by hand and undoes it", async ({ page }) => 
 
   await page.getByRole("button", { name: "Undo adding: Add a progress bar" }).click();
   await expect(entry).toBeHidden();
+});
+
+test("says what is missing on a pull request", async ({ page }) => {
+  await page.getByText("Add a pull request by hand").click();
+  await page.getByRole("searchbox").fill("color theme");
+  await page.getByRole("button", { name: "Add: Add a color theme option" }).click();
+  await expect(page.getByText(/^Ask a maintainer to add the SWoC27 label/)).toBeVisible();
 });
 
 test("explains an empty list", async ({ page }) => {

@@ -30,8 +30,9 @@ test("the demo and a signed-in account do not share choices", async ({
   await signIn(context, baseURL!);
   await page.route("**/api/work*", (route) =>
     route.fulfill({
-      json: {
-        ok: true,
+      body: JSON.stringify({
+        type: "result",
+        mode: "full",
         data: {
           me: { login: "octo-student", avatarUrl: null },
           items: [],
@@ -39,7 +40,7 @@ test("the demo and a signed-in account do not share choices", async ({
           warnings: [],
           followUpDays: {},
         },
-      },
+      }),
     }),
   );
   await page.goto("/programs");
