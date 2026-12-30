@@ -1,0 +1,29 @@
+name: Wrong card
+description: A card is in the wrong place, missing, or says the wrong thing
+labels: ["wrong card"]
+body:
+  - type: textarea
+    id: said
+    attributes:
+      label: What did the card say?
+      description: Include the text from "Why is this here?" if you can.
+    validations:
+      required: true
+  - type: dropdown
+    id: expected
+    attributes:
+      label: What should it be?
+      options: [My turn, Their turn, Finished, Right place but wrong words, A card is missing]
+    validations:
+      required: true
+  - type: textarea
+    id: events
+    attributes:
+      label: What happened on GitHub, in order?
+      description: Use your own words. Please do not copy other people's comments.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link (optional, public only)
