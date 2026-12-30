@@ -12,7 +12,7 @@ const themes: { value: Theme; label: string }[] = [
   { value: "dark", label: "Dark" },
 ];
 
-const row = "flex min-h-11 w-full items-center rounded-md px-3 text-sm hover:bg-sunken";
+const row = "flex min-h-11 w-full items-center rounded-md px-3 text-sm hover:bg-sunken sm:min-h-9";
 
 export function ProfileMenu({ viewer }: { viewer: { login: string } }) {
   const { isDemo, basePath } = useWork();
@@ -43,12 +43,12 @@ export function ProfileMenu({ viewer }: { viewer: { login: string } }) {
 
   return (
     <details ref={menu} className="relative">
-      <summary className="flex min-h-11 list-none items-center gap-2 rounded-lg px-2 text-sm font-medium hover:bg-sunken [&::-webkit-details-marker]:hidden">
-        <Icon name="user" className="size-5" />
-        <span className="max-w-28 truncate sm:max-w-40">{viewer.login}</span>
-        <Icon name="chevron" />
+      <summary className="flex min-h-11 list-none items-center gap-2 rounded-lg px-3 text-sm hover:bg-ink/4 max-sm:-mr-3 [&::-webkit-details-marker]:hidden">
+        <Icon name="user" className="size-4.5 text-muted" />
+        <span className="max-w-28 truncate lg:max-w-none lg:flex-1">{viewer.login}</span>
+        <Icon name="chevron" className="size-4 text-muted lg:rotate-180" />
       </summary>
-      <div className="absolute right-0 z-30 mt-1 w-60 rounded-xl border border-line bg-surface p-2 shadow-lg">
+      <div className="absolute right-0 z-30 mt-1 w-56 rounded-xl border border-line bg-surface p-1.5 shadow-xl shadow-black/8 lg:right-auto lg:bottom-full lg:left-0 lg:mt-0 lg:mb-1">
         <Link href={`${basePath}/settings`} className={row} onClick={close}>
           Settings
         </Link>
@@ -65,7 +65,7 @@ export function ProfileMenu({ viewer }: { viewer: { login: string } }) {
                 value={value}
                 checked={theme === value}
                 onChange={() => setTheme(value)}
-                className="accent-court"
+                className="accent-action"
               />
               {label}
             </label>
