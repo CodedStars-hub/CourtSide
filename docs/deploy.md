@@ -9,7 +9,7 @@
 
 ## Optional: a database
 
-Without one, preferences stay in each browser. To save them to the account:
+Without one, your choices stay in each browser. To save them to the account:
 
 1. Create a Postgres database. Any provider works. Use your provider's **pooled** connection string for the app, because each Vercel instance opens its own connections.
 2. Run `DATABASE_URL="..." npm run db:migrate` once, and again after an update that adds files to `drizzle`.
@@ -17,5 +17,5 @@ Without one, preferences stay in each browser. To save them to the account:
 
 ## Good to know
 
-- Fetched GitHub data is cached in the server's memory for about two minutes. Each Vercel instance has its own cache, so some refreshes ask GitHub again.
+- The server keeps no copy of anyone's work. It is saved in each person's browser, so a new device does its own first sync.
 - Preview deployments have their own addresses, which do not match the OAuth callback. Sign-in works only on the production address; the demo works everywhere.
