@@ -39,36 +39,43 @@ Written 30 Dec 2026 for the Claude Code session that will build this. It is self
 **Not in version 1:** issue finder, AI writing, leaderboards, private repos, team accounts, browser extension, chat alerts.
 
 ## 3. User flow
-1. Landing page: one sentence, a picture, **Sign in with GitHub** and **Try the demo**.
+**Changed 30 Dec 2026:** the product is now a contributions tracker. It shows every contribution, where it stands and what to do next. It replaces the pages Needs you, Waiting, News and My work.
+
+1. Start page: one sentence, example cards, **Sign in with GitHub** and **Try the demo**.
 2. GitHub asks for permission to read public information only.
-3. A loading screen shows progress, then **Needs you** opens.
-4. The user reads a card and clicks its one button, which opens the exact place on GitHub.
-5. They act there. On return, the page refreshes and the card is gone.
-6. Optional, later: join a program, turn on email reminders.
+3. While the first sync runs, the page counts what it found. Then **Home** opens.
+4. The user reads a card and presses its one button, which opens the exact place on GitHub.
+5. They act there. On return the app syncs, and the card answers: "Done. Now waiting for maya."
+6. Optional, later: join a program.
 
-**Four screens:** Needs you (home), My work, Impact, Programs. Settings sits in the profile menu.
+**Four places, in a sidebar**
+- **Home:** what needs you now, all your work in numbers, what changed, merges by month, and your program.
+- **Contributions:** everything, in tabs with counts. Search and three choices: project, type, program.
+- **Impact** and **Programs:** see section 7.
 
-## 4. Needs you (the most important screen)
-**Layout, top to bottom**
-- Summary: "2 need you, 5 waiting on maintainers, 1 merged since your last visit."
-- Search and filters (section 6).
-- **Do now:** someone is blocked on you, or you could lose the work.
-- **Do soon:** useful, but nobody is blocked.
-- **Waiting on them:** collapsed; shows who moves next and for how long.
-- **News:** merges, approvals and closures since the last visit. Nothing to do.
-- Five cards per list, then "Show more". "All clear" only when nothing needs the user and no filter is on.
+Every contribution has its own page and address. Search opens from anywhere with Cmd+K or Ctrl+K. Settings is in the profile menu. Dark is the default theme.
 
-**Card, always in this order**
-1. Label, with icon, color and word: **Reply**, **Fix**, **Start**, **Follow up** or **Take a look**.
-2. What to do, in one sentence, quoting the comment if there is one (first 140 characters).
-3. Where: repo, number, title, program badge.
-4. How long it has been waiting.
-5. One main button, linking to the exact comment, review, checks tab or conflict.
-6. Quiet extras: "Why is this here?", "How do I fix this?", and later Snooze and Not my turn.
+## 4. Contributions (the most important part)
+**Changed 30 Dec 2026.** A pull request and the issue it fixes are one contribution, with one card and one page. Each is in exactly one stage (`src/lib/stages`):
+- **Your turn:** someone needs a reply, a fix or a decision from you.
+- **To start:** assigned to you or still a draft. Nobody is waiting yet.
+- **Waiting:** with a reviewer or maintainer. Reminders live here, so Your turn means only that.
+- **Done:** merged, or closed without a merge.
 
-**Example:** Reply · @maintainer asked "Can you add a test for empty input?" · flashkv #6 · 2 days · *Open comment*
+Issues you only commented on have no stage. Search finds them.
 
-**One card per piece of work:** a PR and the issue it closes share a card. The highest-ranked reason is the headline; the rest become a checklist.
+**The tall card, always in this order**
+1. The project's picture and name, on the project's own color.
+2. The title.
+3. The path, drawn downwards: Opened, Review, Approved, Merged. For issues: Opened, Assigned, Pull request, Merged.
+4. The next step in a few words.
+5. One button to the exact place on GitHub, or a polite reminder to copy.
+
+Cards in Done are short and grouped by month, because there can be hundreds.
+
+**The contribution page** adds the comment behind the next step, how to do it, the checks and the full path. **Not my turn** and **Remind me later** move it to Waiting. Both can be undone, and it comes back when something new happens.
+
+**Why:** in a study of 265,325 pull requests, the most common reasons for giving up were trouble with reviewers' comments, no review, and failing checks (arxiv.org/abs/2110.15447).
 
 ## 5. The rules engine
 A pure function: `evaluate(item, context) -> { state, lane, label, reasons[], since, nextActor }`. It makes no network calls and receives the current time as an input. Each rule is a small file with an id, a test and a plain-language explanation.
@@ -116,33 +123,19 @@ A pure function: `evaluate(item, context) -> { state, lane, label, reasons[], si
 
 **Conflicting signals:** if any rule says it is my turn, it is my turn. If data is missing or still being computed, show "Checking…"; never guess.
 
-## 6. Filters
-**The page must work without filters.** They narrow things down; they are not how you find what's urgent.
+## 6. Finding things
+**Changed 30 Dec 2026:** the filter panel, sort orders and saved views are gone. The four stages do that work.
 
-- **Always visible:** search (title, repo, number, person), quick buttons **All / PRs / Issues**, and a **Filter** button.
-- **What to do:** Reply, Fix, Start, Follow up, Take a look.
-- **Project:** organization or repo, searchable, only ones the user has work in.
-- **Program:** joined programs, or "No program".
-- **My role:** opened by me, assigned to me, commented on by me.
-- **Progress:** PRs are draft, in review, changes requested or approved. Issues are assigned, not assigned or PR linked.
-- **Waiting for:** any time, over 3, 7 or 14 days.
-- **More (closed by default):** difficulty, GitHub label, deadline this week, snoozed.
-- **Sort:** most urgent (default), longest waiting, recently updated, closest to merging.
-
-**Behavior**
-- Instant results, no Apply button.
-- Choices within a group use OR; different groups use AND.
-- Show a count beside each choice; grey out those with none.
-- Active filters appear as removable chips, with **Clear all**.
-- If filters hide a Do now card, say so: "1 Do now item is hidden. Show it."
-- With no matches, name the active filters and offer to clear them. Never show "All clear".
-- Keep filters in the URL, so views can be bookmarked and survive Back. A fresh visit starts unfiltered.
-- On phones, use a sheet from the bottom. Everything works by keyboard.
-- **My work** uses the same component, plus Merged, Closed and a date range.
+- Tabs for each stage, plus Everything, each with a count.
+- Search in the title, project, number and people. Every word must match.
+- Three choices: project, type and program.
+- The tab, search and choices are in the address, so Back and bookmarks work.
+- With no matches, say so and offer to clear them. Never show "All clear".
 
 ## 7. Impact and Programs
 **Impact**
-- Total merged PRs, number of organizations, split by organization and repo, and merges by month.
+- Total merged PRs, number of projects, merges by month, and a block for each project. Corrected 30 Dec 2026: by project, no longer by organization.
+- **Copy summary** copies a few plain lines for a resume, with a GitHub link to check them.
 - Merged PRs in the user's own repos are shown separately, so the total stays honest.
 - Later: a public profile page, off by default, with a link for a resume.
 
@@ -174,26 +167,29 @@ A pure function: `evaluate(item, context) -> { state, lane, label, reasons[], si
 - Auth libraries often request `read:user` and `user:email` by default. Override that, and check GitHub's consent screen.
 - Phases 1 to 5: keep the token in an encrypted, HTTP-only session cookie. Never send it to browser code.
 
-**Fetching**
-- Use GitHub GraphQL from the server. Search for: open PRs I wrote, open issues I wrote, issues assigned to me, issues I commented on, and merged or closed PRs.
-- Fetch light lists first, then details for open items only, in batches: reviews, review threads, review requests, comments, checks, merge state, labels, closing references and timeline.
-- Handle paging. GitHub search returns at most 1,000 results per query, so split long merged histories by date.
-- `mergeable` can be UNKNOWN at first; retry shortly after.
-- Request `rateLimit` with each query. Cache results per user for about 2 minutes, refresh when the tab regains focus, and offer a Refresh button with "Updated 1 min ago".
-- If GitHub partly fails, keep the last good data and say what is missing.
+**Fetching (changed 30 Dec 2026)**
+- **Read:** the server asks GitHub GraphQL, and `/api/work` streams the answer as NDJSON, one JSON object per line: progress first, then the result. The server keeps no copy of anyone's work.
+- The first sync reads everything. Later ones read all open work, because a failed check does not mark a PR as updated, but only the finished work that changed.
+- **Save:** `src/lib/sync` merges the answer into a copy in the browser (IndexedDB), so the app opens at once, even if GitHub is down. Two tabs share one sync. Signing out deletes the copy, and accounts never mix.
+- **Decide:** the rules and stages are worked out from the saved data. Every screen and count uses that one result.
+- A sync runs on opening, on return to the tab, every two minutes while visible, and on Refresh.
+- If GitHub partly fails, keep the older data for what is missing, and say so.
+- GitHub search returns at most 1,000 results per query, so long histories are split by date. `mergeable` can be UNKNOWN at first; retry shortly after.
 - Convert API responses into our own types in one place. Rules and screens never see raw GitHub data.
 
-**Suggested folders**
+**Folders (corrected 30 Dec 2026)**
 - `src/app`: pages and routes
-- `src/components`: cards, lists, filters
+- `src/components`: `screens` has one file per page; the other folders hold their parts
 - `src/lib/github`: queries, paging, conversion
+- `src/lib/sync`: reading, merging and saving the work in the browser
 - `src/lib/rules`: engine, one file per rule, tests
-- `src/lib/filters`: filter logic and URL handling
-- `src/lib/storage`: one interface, browser storage first, database later
+- `src/lib/stages`: the four stages, the path and the project colors
+- `src/lib/storage`: your choices. One interface, in the browser or a database
+- `src/lib/impact`: merged work in numbers
 - `src/programs`: one config per program
 - `src/fixtures`: synthetic data for tests and the demo
 
-**Main types:** `WorkItem`, `Person`, `Comment`, `ReviewThread`, `Check`, `Verdict`, `Reason`, `Program`, `FilterState`.
+**Main types:** `WorkItem`, `Person`, `Comment`, `ReviewThread`, `Check`, `Verdict`, `Reason`, `Card`, `Program`, `Contribution`.
 
 **Security**
 - Treat all GitHub text as untrusted: show it as plain text, never as raw HTML.
@@ -208,6 +204,8 @@ A pure function: `evaluate(item, context) -> { state, lane, label, reasons[], si
 ## 9. Phases
 
 **Status, 30 Dec 2026:** the code for Phases 0 to 6 and the documents for Phase 8 are written. Unticked boxes and every "Done when" line still need the owner: a real sign-in, a first commit so CI runs, sorting real items by hand, deployment and user tests. Phase 7 is not started, because it needs an owner decision first.
+
+**Redesign, 30 Dec 2026:** the screens were rebuilt as described in sections 3, 4 and 6. Ticked boxes below about Needs you, My work, filters, the tour and saved views describe the first version, which is gone. Still open: the first sync on the owner's real account, and 3 friends trying the daily flow without help.
 
 ### Phase 0: Setup
 - [x] Next.js app with strict TypeScript, Tailwind, linting and formatting
@@ -284,7 +282,7 @@ A pure function: `evaluate(item, context) -> { state, lane, label, reasons[], si
 - [ ] README: what it is, GIF, live link, demo link, setup, how the rules work
 - [x] Contributing guide, code of conduct, issue and PR templates, security policy
 - [x] "Add a program" and "Report a wrong card" guides
-- [x] 8 to 10 well-described starter issues (in `docs/starter-issues.md`, ready to post)
+- [x] Well-described starter issues (in `docs/starter-issues.md`, ready to post; 7 left on 30 Dec 2026, after two were built)
 - [ ] Security review, accessibility check, and a test of the README on a fresh clone
 
 **Done when:** 5 SWoC friends each say what to do next within 10 seconds, without help.
