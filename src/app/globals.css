@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/*
+ * Colors come in light/dark pairs. `light-dark()` picks one from `color-scheme`,
+ * which follows the system unless the user chose a theme in the profile menu.
+ * Every text and background pair used here meets WCAG AA (4.5:1).
+ */
+:root {
+  color-scheme: light dark;
+
+  --page: light-dark(#f3f6f8, #0d151c);
+  --surface: light-dark(#ffffff, #15202a);
+  --sunken: light-dark(#e8edf1, #0a1117);
+  --ink: light-dark(#13202b, #e7eef4);
+  --muted: light-dark(#4d5d6b, #a2b3c1);
+  --line: light-dark(#d5dde4, #2a3a47);
+  --line-strong: light-dark(#7d8d9a, #6b7f8f);
+
+  /* The court, and the ball that marks your turn. */
+  --court: light-dark(#1d5c87, #86c5ee);
+  --on-court: light-dark(#ffffff, #0b1a25);
+  --court-floor: light-dark(#1d5c87, #1a4664);
+  --court-out: light-dark(#17496c, #12344b);
+  --ball: #d6f03f;
+
+  --reply: light-dark(#17527b, #9bd0f3);
+  --reply-soft: light-dark(#ddecf7, #17364b);
+  --fix: light-dark(#a3271c, #ffb1a6);
+  --fix-soft: light-dark(#fce5e1, #4a201c);
+  --start: light-dark(#1c6238, #98dcb0);
+  --start-soft: light-dark(#dcf1e3, #173c26);
+  --follow: light-dark(#7a4a00, #f2c778);
+  --follow-soft: light-dark(#fbecd0, #432f0e);
+  --look: light-dark(#5b3a8c, #cfb8f5);
+  --look-soft: light-dark(#ece4f8, #33254b);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-court: var(--court);
+  --color-on-court: var(--on-court);
+  --color-court-floor: var(--court-floor);
+  --color-court-out: var(--court-out);
+  --color-ball: var(--ball);
+  --color-reply: var(--reply);
+  --color-reply-soft: var(--reply-soft);
+  --color-fix: var(--fix);
+  --color-fix-soft: var(--fix-soft);
+  --color-start: var(--start);
+  --color-start-soft: var(--start-soft);
+  --color-follow: var(--follow);
+  --color-follow-soft: var(--follow-soft);
+  --color-look: var(--look);
+  --color-look-soft: var(--look-soft);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Page titles and the logo use Archivo's wide cut, like scoreboard lettering. */
+.font-wide {
+  font-stretch: 118%;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--court);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+button:not(:disabled),
+summary,
+select {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
