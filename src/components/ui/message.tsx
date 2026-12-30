@@ -13,11 +13,11 @@ export function Message({
   return (
     <div
       role={isAlert ? "alert" : undefined}
-      className="rounded-xl border border-dashed border-line-strong px-5 py-10 text-center"
+      className="border-y border-line px-4 py-16 text-center sm:py-20"
     >
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {children && <div className="mx-auto mt-2 max-w-prose text-muted">{children}</div>}
-      {action && <div className="mt-5 flex flex-wrap justify-center gap-3">{action}</div>}
+      <h2 className="font-display text-xl">{title}</h2>
+      {children && <div className="mx-auto mt-2 max-w-md text-muted">{children}</div>}
+      {action && <div className="mt-6 flex flex-wrap justify-center gap-3">{action}</div>}
     </div>
   );
 }
