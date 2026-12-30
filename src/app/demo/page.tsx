@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function DemoHome() {
-  redirect("/demo/needs-you");
+  redirect("/demo/home");
 }
