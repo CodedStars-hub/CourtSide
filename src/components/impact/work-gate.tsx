@@ -27,7 +27,7 @@ export function WorkGate({ children }: { children: (data: WorkData) => React.Rea
   return (
     <>
       {failure && (
-        <div role="alert" className="mb-5 rounded-lg bg-follow-soft px-4 py-3 text-sm text-follow">
+        <div role="alert" className="mb-5 rounded-lg bg-sunken px-4 py-3 text-sm">
           <p className="font-semibold">{failureTitle(failure)}</p>
           <p className="mt-1">You are seeing what we loaded at {clockTime(data.fetchedAt)}.</p>
           <div className="mt-3">
@@ -36,7 +36,7 @@ export function WorkGate({ children }: { children: (data: WorkData) => React.Rea
         </div>
       )}
       {data.warnings.length > 0 && (
-        <div role="status" className="mb-5 rounded-lg bg-follow-soft px-4 py-3 text-sm text-follow">
+        <div role="status" className="mb-5 rounded-lg bg-sunken px-4 py-3 text-sm">
           <p className="font-semibold">
             Some information may be missing or out of date, so numbers here can be too low.
           </p>

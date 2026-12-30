@@ -23,7 +23,7 @@ export function AddPullRequest({
 
   return (
     <details>
-      <summary className="flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+      <summary className="flex min-h-11 items-center text-sm font-medium underline decoration-line-strong underline-offset-4">
         Add a pull request by hand
       </summary>
       {items.length === 0 ? (

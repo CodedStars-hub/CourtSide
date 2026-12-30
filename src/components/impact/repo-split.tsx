@@ -7,8 +7,8 @@ export function OrganizationList({ byOrg }: { byOrg: Impact["byOrg"] }) {
       {byOrg.map(({ owner, count, repos }) => (
         <li key={owner} className="py-4 first:pt-0 last:pb-0">
           <div className="flex items-baseline justify-between gap-4">
-            <h3 className="min-w-0 font-semibold wrap-anywhere">{owner}</h3>
-            <span className="font-semibold tabular-nums">
+            <h3 className="min-w-0 font-medium wrap-anywhere">{owner}</h3>
+            <span className="font-medium tabular-nums">
               {count} <span className="sr-only">merged in total</span>
             </span>
           </div>
