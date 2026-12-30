@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         </Link>
       </header>
       <main className="pt-6">
-        <h1 className="font-wide text-3xl">Privacy</h1>
+        <h1 className="font-display text-4xl">Privacy</h1>
         <p className="mt-3 text-lg text-muted">
           {site.name} reads public information from GitHub to show what needs you. It never posts or
           changes anything there.
