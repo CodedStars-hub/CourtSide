@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Logo } from "@/components/app/app-shell";
-import { GrassCourt } from "@/components/ui/grass-court";
-import { LabelBadge } from "@/components/ui/label-badge";
+import { ExampleCards } from "@/components/start/example-cards";
 import { buttonStyles, linkStyles } from "@/components/ui/styles";
 import { site } from "@/config/site";
 import { getViewer } from "@/lib/auth/session";
@@ -19,76 +19,57 @@ export default async function LandingPage({
 }: {
   searchParams: Promise<{ error?: string | string[] }>;
 }) {
-  if (await getViewer()) redirect("/needs-you");
+  await connection();
+  if (await getViewer()) redirect("/home");
   const { error } = await searchParams;
   const errorText = typeof error === "string" ? errors[error] : undefined;
+  const now = new Date().toISOString();
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
-      <div className="flex flex-col px-5 sm:px-10 lg:px-16">
-        <header className="flex h-16 items-center sm:h-20">
-          <Logo />
-        </header>
-        <main className="my-auto max-w-xl py-10 sm:py-16">
-          <h1 className="font-display text-[2.75rem] leading-none sm:text-6xl xl:text-7xl">
+    <div className="relative flex min-h-dvh flex-col overflow-hidden">
+      <header className="flex h-20 items-center px-5 sm:px-8 xl:px-16">
+        <Logo />
+      </header>
+      <div className="flex flex-1 flex-col lg:min-h-[38rem] lg:justify-center">
+        <main className="relative z-1 px-5 pt-10 pb-14 sm:px-8 lg:w-1/2 lg:py-10 xl:px-16">
+          <h1 className="font-display text-[clamp(2.875rem,6.2vw,7rem)] leading-[1.02]! tracking-[-0.045em]!">
             {site.tagline}
           </h1>
-          <p className="mt-6 max-w-md text-lg text-muted">
-            {site.name} reads your open source pull requests and issues on GitHub, and shows which
-            ones need you and which are waiting on someone else.
+          <p className="mt-7 max-w-md text-xl text-muted">
+            See every open source contribution, where it stands, and what to do next.
           </p>
           {errorText && (
-            <p role="alert" className="mt-6 max-w-md rounded-lg bg-sunken px-4 py-3 text-sm">
+            <p role="alert" className="mt-7 max-w-md rounded-2xl bg-surface px-5 py-4">
               {errorText}
             </p>
           )}
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-10 flex flex-wrap gap-3">
             {/* A plain link: this leaves the app for GitHub, so it must not be prefetched. */}
             <a href="/api/auth/login" className={`${buttonStyles.primary} ${large}`}>
               Sign in with GitHub
             </a>
-            <Link href="/demo/needs-you" className={`${buttonStyles.secondary} ${large}`}>
+            <Link href="/demo/home" className={`${buttonStyles.secondary} ${large}`}>
               Try the demo
             </Link>
           </div>
-          <p className="mt-6 max-w-md text-sm text-muted">
-            Reads public information only. It never posts, comments or changes anything on GitHub.
+          <p className="mt-6 text-muted">
+            Reads public information only. Never posts or changes anything.
           </p>
         </main>
-        <footer className="hidden gap-6 py-7 text-sm text-muted lg:flex">
-          <FooterLinks />
-        </footer>
-      </div>
-
-      <div className="relative min-h-[30rem] overflow-hidden bg-court-out">
-        <GrassCourt className="absolute inset-0 size-full" />
-        <div className="absolute inset-x-5 bottom-6 mx-auto max-w-md rounded-2xl bg-page p-5 shadow-2xl shadow-black/40 sm:p-6 lg:bottom-12">
-          <LabelBadge label="Reply" />
-          <p className="mt-3 text-lg leading-snug font-medium">
-            @maya asked: “Can you add a test for empty input?”
-          </p>
-          <p className="mt-2 text-sm text-muted">example-labs/flashkv #6 · waiting 2 days</p>
+        <div className="px-5 sm:px-8 lg:absolute lg:top-1/2 lg:left-[54%] lg:-translate-y-1/2 lg:px-0">
+          <ExampleCards now={now} />
         </div>
       </div>
-
-      <footer className="flex gap-6 px-5 py-6 text-sm text-muted sm:px-10 lg:hidden">
-        <FooterLinks />
+      <footer className="relative z-1 flex gap-7 px-5 py-7 text-muted sm:px-8 xl:px-16">
+        <Link href="/privacy" className={linkStyles}>
+          Privacy
+        </Link>
+        <a href={site.repoUrl} className={linkStyles}>
+          Source code
+        </a>
       </footer>
     </div>
   );
 }
 
-const large = "sm:min-h-11 sm:px-5";
-
-function FooterLinks() {
-  return (
-    <>
-      <Link href="/privacy" className={linkStyles}>
-        Privacy
-      </Link>
-      <a href={site.repoUrl} className={linkStyles}>
-        Source code on GitHub
-      </a>
-    </>
-  );
-}
+const large = "min-h-14! px-6! text-[1.0625rem]";
