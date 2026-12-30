@@ -1,5 +1,5 @@
 {
-  "id": "f19912d7-2314-46e4-95ee-b67856bd31e9",
+  "id": "f83e3055-9d98-420f-9fce-7c4caa9b3bbf",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -176,65 +176,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.saved_views": {
-      "name": "saved_views",
-      "schema": "",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "position": {
-          "name": "position",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "query": {
-          "name": "query",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "saved_views_user_id_users_id_fk": {
-          "name": "saved_views_user_id_users_id_fk",
-          "tableFrom": "saved_views",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "saved_views_user_id_position_pk": {
-          "name": "saved_views_user_id_position_pk",
-          "columns": [
-            "user_id",
-            "position"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.settings": {
       "name": "settings",
       "schema": "",
@@ -250,12 +191,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "tour_done": {
-          "name": "tour_done",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
         },
         "follow_up_days": {
           "name": "follow_up_days",
