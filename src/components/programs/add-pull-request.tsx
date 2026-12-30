@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { buttonStyles, inputStyles } from "@/components/ui/styles";
+import { buttonStyles, inputStyles, linkStyles } from "@/components/ui/styles";
 import type { WorkItem } from "@/lib/types";
 import { matchesSearch } from "./choices";
 
@@ -23,30 +23,30 @@ export function AddPullRequest({
 
   return (
     <details>
-      <summary className="flex min-h-11 items-center text-sm font-medium underline decoration-line-strong underline-offset-4">
+      <summary className={`inline-flex min-h-11 items-center ${linkStyles}`}>
         Add a pull request by hand
       </summary>
       {items.length === 0 ? (
-        <p className="py-2 text-sm text-muted">All your pull requests are already in the list.</p>
+        <p className="py-2 text-muted">All your pull requests are already in the list.</p>
       ) : (
-        <div className="pt-2">
-          <label className="block text-sm font-medium">
+        <div className="max-w-2xl pt-3 pb-4">
+          <label className="block font-medium">
             Find one of your pull requests
             <input
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Title, project or number"
-              className={`mt-1.5 ${inputStyles}`}
+              className={`mt-2 ${inputStyles}`}
             />
           </label>
-          <p role="status" className="mt-2 text-sm text-muted">
+          <p role="status" className="mt-3 text-muted">
             {countText(shown.length, matches.length)}
           </p>
           <ul className="mt-1 divide-y divide-line">
             {shown.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-3 py-2">
-                <div className="min-w-0 text-sm">
+              <li key={item.id} className="flex items-center justify-between gap-4 py-3">
+                <div className="min-w-0">
                   <p className="font-medium wrap-anywhere">{item.title}</p>
                   <p className="wrap-anywhere text-muted">
                     {item.repo.fullName} #{item.number}
