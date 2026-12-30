@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { buttonStyles } from "@/components/ui/styles";
+import { buttonStyles, listStyles } from "@/components/ui/styles";
 
 const PAGE_SIZE = 5;
 
@@ -9,7 +9,7 @@ const PAGE_SIZE = 5;
 export function ShowMoreList<Row extends { id: string }>({
   rows,
   renderRow,
-  className = "space-y-3",
+  className = listStyles,
 }: {
   rows: Row[];
   renderRow: (row: Row) => React.ReactNode;
@@ -34,7 +34,7 @@ export function ShowMoreList<Row extends { id: string }>({
         ))}
       </ul>
       {left > 0 && (
-        <button type="button" onClick={showMore} className={`mt-3 ${buttonStyles.secondary}`}>
+        <button type="button" onClick={showMore} className={`mt-4 ${buttonStyles.secondary}`}>
           Show {Math.min(left, PAGE_SIZE)} more
         </button>
       )}

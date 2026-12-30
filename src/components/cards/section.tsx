@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Icon } from "@/components/ui/icon";
+import { Ball } from "@/components/ui/turn-balance";
 
 export function Section({
   title,
@@ -21,17 +22,12 @@ export function Section({
   const titleId = useId();
   return (
     <section aria-labelledby={titleId}>
-      <div className="mb-1.5 flex flex-wrap items-baseline sm:mb-2 gap-x-3">
-        <h2 id={titleId} className="text-lg font-semibold">
-          {isYours && (
-            <span
-              aria-hidden="true"
-              className="mr-2 inline-block size-3 rounded-full bg-ball ring-2 ring-court"
-            />
-          )}
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 sm:mb-3">
+        <h2 id={titleId} className="font-semibold">
+          {isYours && <Ball className="mr-2.5 size-2.5!" />}
           {title} {count !== undefined && <Count value={count} />}
         </h2>
-        <p className="text-sm text-muted max-sm:hidden">{hint}</p>
+        <p className="text-[0.8125rem] text-muted max-sm:hidden">{hint}</p>
       </div>
       {children}
     </section>
@@ -54,22 +50,25 @@ export function ClosedSection({
   const contentId = useId();
   return (
     <section aria-label={title}>
-      <h2 className="text-lg font-semibold">
+      <h2 className="font-semibold">
         <button
           type="button"
           aria-expanded={isOpen}
           aria-controls={isOpen ? contentId : undefined}
           onClick={() => setIsOpen(!isOpen)}
-          className="flex min-h-11 w-full items-center gap-2 rounded-lg text-left"
+          className="flex min-h-11 w-full items-center justify-between gap-2 text-left"
         >
-          <Icon name="chevron" className={`size-5 ${isOpen ? "" : "-rotate-90"}`} />
           <span>
             {title} <Count value={count} />
           </span>
+          <Icon
+            name="chevron"
+            className={`size-4 text-muted transition-transform ${isOpen ? "rotate-180" : ""}`}
+          />
         </button>
       </h2>
       {isOpen && (
-        <div id={contentId} className="mt-2">
+        <div id={contentId} className="mt-1">
           {children}
         </div>
       )}
@@ -78,5 +77,5 @@ export function ClosedSection({
 }
 
 function Count({ value }: { value: number }) {
-  return <span className="font-normal text-muted tabular-nums">{value}</span>;
+  return <span className="ml-1 font-normal text-muted tabular-nums">{value}</span>;
 }
