@@ -101,7 +101,7 @@ export function SaveViewForm({ filters }: { filters: FilterState }) {
 
   return (
     <form onSubmit={save} className="mt-3 border-t border-line pt-4">
-      <label className="block text-sm font-semibold">
+      <label className="block text-sm font-medium">
         Save this view
         <span className="flex max-w-md gap-2 pt-1">
           <input

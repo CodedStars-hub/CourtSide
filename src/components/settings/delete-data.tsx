@@ -43,9 +43,9 @@ export function DeleteData({ isDemo }: { isDemo: boolean }) {
         ref={dialog}
         aria-labelledby="delete-title"
         aria-describedby="delete-text"
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-black/40"
       >
-        <h2 id="delete-title" className="text-lg font-semibold">
+        <h2 id="delete-title" className="font-display text-lg">
           Delete your {what}?
         </h2>
         <p id="delete-text" className="mt-2 text-muted">

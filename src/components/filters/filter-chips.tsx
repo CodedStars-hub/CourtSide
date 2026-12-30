@@ -42,7 +42,7 @@ export function FilterChips({
             data-chip
             aria-label={`Remove filter: ${chip.label}`}
             onClick={() => remove(chip, index)}
-            className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-2.5 text-left text-sm hover:bg-sunken sm:min-h-8"
+            className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full bg-sunken px-3 text-left text-[0.8125rem] transition-colors hover:bg-line sm:min-h-7"
           >
             <span className="min-w-0 wrap-anywhere">{chip.label}</span>
             <Icon name="close" className="size-3.5" />

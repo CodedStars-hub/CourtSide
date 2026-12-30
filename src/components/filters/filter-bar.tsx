@@ -93,7 +93,7 @@ export function FilterBar({ cards, filters, onChange, context, variant }: Filter
           <Icon name="filter" />
           Filter
           {panelCount > 0 && (
-            <span className="rounded-full bg-court px-1.5 text-xs text-on-court tabular-nums">
+            <span className="rounded-full bg-action px-1.5 text-xs text-on-action tabular-nums">
               {panelCount}
               <span className="sr-only"> active</span>
             </span>
@@ -111,8 +111,10 @@ export function FilterBar({ cards, filters, onChange, context, variant }: Filter
                   aria-pressed={isChosen}
                   disabled={count === 0 && !isChosen && value !== "all"}
                   onClick={() => onChange({ ...filters, kind: value })}
-                  className={`min-h-10 rounded-md px-2.5 text-sm leading-tight font-medium disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-9 ${
-                    isChosen ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"
+                  className={`min-h-10 rounded-md px-3 text-sm leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-8 ${
+                    isChosen
+                      ? "bg-page font-medium text-ink shadow-sm shadow-black/10"
+                      : "text-muted hover:text-ink"
                   }`}
                 >
                   {label} <span className="text-xs text-muted tabular-nums">{count}</span>
@@ -125,7 +127,7 @@ export function FilterBar({ cards, filters, onChange, context, variant }: Filter
             aria-label="Sort by"
             value={filters.sort}
             onChange={(event) => onChange({ ...filters, sort: event.target.value as SortBy })}
-            className="min-h-11 min-w-0 rounded-lg border border-line-strong bg-surface px-2 text-sm text-ink sm:min-h-10"
+            className="min-h-11 min-w-0 rounded-lg border border-line-strong bg-page px-2.5 text-sm text-ink sm:min-h-9"
           >
             {Object.entries(sortNames).map(([value, name]) => (
               <option key={value} value={value}>
@@ -146,7 +148,7 @@ export function FilterBar({ cards, filters, onChange, context, variant }: Filter
         onClick={(event) => {
           if (event.target === dialog.current) closePanel(); // A tap outside the sheet.
         }}
-        className="w-full max-w-none overflow-hidden border border-line static rounded-xl bg-surface p-0 text-ink [&:modal]:fixed [&:modal]:inset-x-0 [&:modal]:top-auto [&:modal]:bottom-0 [&:modal]:m-0 [&:modal]:max-h-[85dvh] [&:modal]:rounded-b-none backdrop:bg-black/50"
+        className="w-full max-w-none overflow-hidden border border-line static rounded-xl bg-surface p-0 text-ink [&:modal]:fixed [&:modal]:inset-x-0 [&:modal]:top-auto [&:modal]:bottom-0 [&:modal]:m-0 [&:modal]:max-h-[85dvh] [&:modal]:rounded-b-none backdrop:bg-black/40"
       >
         {isOpen && (
           <FilterPanel
