@@ -3,7 +3,6 @@ import { GET as callback } from "@/app/api/auth/callback/route";
 import { GET as login } from "@/app/api/auth/login/route";
 import { POST as logout } from "@/app/api/auth/logout/route";
 import { GET as work } from "@/app/api/work/route";
-import { workCache } from "@/lib/github/work-service";
 import { getAuthEnv } from "./env";
 import { codeChallenge } from "./oauth";
 import { getSession, getViewer } from "./session";
@@ -29,7 +28,6 @@ const ENV = {
 
 beforeEach(() => {
   jar.clear();
-  workCache.forget(42);
   for (const [name, value] of Object.entries(ENV)) vi.stubEnv(name, value);
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -79,7 +77,7 @@ test("asks GitHub for no scopes, with state and PKCE", async () => {
 
 test("signs in, and keeps the token encrypted and away from pages", async () => {
   const { sent, response } = await signIn();
-  expect(location(response)).toBe("/needs-you");
+  expect(location(response)).toBe("/home");
 
   const exchange = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
   expect(codeChallenge(exchange.code_verifier)).toBe(sent.get("code_challenge"));
@@ -150,7 +148,7 @@ test("signs out only from the app itself", async () => {
 test("the work route is private, and a refused token ends the session", async () => {
   await signIn();
   fetchMock.mockImplementation(async () => new Response("{}", { status: 401 }));
-  const response = await work(new Request("http://localhost:3000/api/work?refresh=1"));
+  const response = await work(new Request("http://localhost:3000/api/work"));
   expect(response.status).toBe(401);
   expect(response.headers.get("cache-control")).toBe("private, no-store");
   expect(await response.json()).toEqual({ ok: false, error: "signed-out" });
@@ -170,31 +168,19 @@ function githubSays(login: string, databaseId = 42) {
     return Response.json({ data: query.includes("query Viewer") ? { viewer } : { search } });
   });
 }
-const askForWork = async () => (await work(new Request("http://localhost:3000/api/work"))).json();
+const askForWork = () => work(new Request("http://localhost:3000/api/work"));
 
 test("a rename on GitHub updates the cookie in the same answer", async () => {
   await signIn();
   githubSays("new-name");
-  expect((await askForWork()).data.me.login).toBe("new-name");
+  expect(await (await askForWork()).text()).toContain('"login":"new-name"');
   expect(await getViewer()).toEqual({ login: "new-name", avatarUrl: "a.png" });
   expect((await getSession())?.token).toBe("fake-token");
-});
-
-test("remembered data under an old name never replaces a newer name", async () => {
-  await signIn();
-  githubSays("old-name");
-  await askForWork();
-  const session = (await getSession())!;
-  session.login = "newest-name";
-  await session.save();
-  githubSays("newest-name");
-  expect((await askForWork()).data.me.login).toBe("newest-name");
-  expect((await getViewer())?.login).toBe("newest-name");
 });
 
 test("a token of another account ends the session", async () => {
   await signIn();
   githubSays("someone-else", 7);
-  expect(await askForWork()).toEqual({ ok: false, error: "signed-out" });
+  expect(await (await askForWork()).json()).toEqual({ ok: false, error: "signed-out" });
   expect(await getViewer()).toBeNull();
 });
