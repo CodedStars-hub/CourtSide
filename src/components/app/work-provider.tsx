@@ -1,15 +1,14 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import type { WorkData, WorkResponse } from "@/lib/types";
+import { requestWork } from "@/lib/sync/request-work";
+import { browserWorkStore } from "@/lib/sync/store";
+import { FIRST_STATE, Syncer, type SyncState } from "@/lib/sync/syncer";
+import { joinTabs, withSyncLock } from "@/lib/sync/tabs";
+import type { WorkData } from "@/lib/types";
 
-type Failure = Extract<WorkResponse, { ok: false }>;
-
-interface WorkState {
-  /** The last good data. Kept when a refresh fails. */
-  data: WorkData | null;
-  failure: Failure | null;
-  isLoading: boolean;
+interface WorkState extends SyncState {
+  /** Reads GitHub again. */
   refresh: () => void;
   isDemo: boolean;
   /** "" for the real app, "/demo" for the demo. Put it before every link. */
@@ -24,16 +23,16 @@ export function useWork(): WorkState {
   return value;
 }
 
-const STALE_AFTER_MS = 2 * 60_000;
+const CHECK_CLOCK_EVERY_MS = 10_000;
+const RELOADED_FOR = "courtside:reloaded-for";
 
-async function requestWork(force: boolean): Promise<WorkResponse> {
-  try {
-    const response = await fetch(`/api/work${force ? "?refresh=1" : ""}`, { cache: "no-store" });
-    return (await response.json()) as WorkResponse;
-  } catch {
-    return { ok: false, error: "github-down" };
-  }
-}
+const browserTools = {
+  store: browserWorkStore,
+  request: requestWork,
+  withLock: withSyncLock,
+  clock: Date.now,
+  joinTabs,
+};
 
 /**
  * Someone may sign in as another account in a second tab. This tab would then mix one
@@ -41,12 +40,25 @@ async function requestWork(force: boolean): Promise<WorkResponse> {
  * so a mistake here can never cause endless reloads.
  */
 function reloadForNewAccount(login: string) {
-  const key = "courtside:reloaded-for";
-  if (sessionStorage.getItem(key) === login) return;
-  sessionStorage.setItem(key, login);
+  try {
+    if (sessionStorage.getItem(RELOADED_FOR) === login) return;
+    sessionStorage.setItem(RELOADED_FOR, login);
+  } catch {
+    return; // Without storage we cannot count reloads, so do not start.
+  }
   window.location.reload();
 }
 
+/** This page and the sign-in agree again, so a later switch may reload once more. */
+function forgetReload() {
+  try {
+    sessionStorage.removeItem(RELOADED_FOR);
+  } catch {
+    // Nothing was saved then either.
+  }
+}
+
+/** Shows the work saved in this browser at once, and keeps it in step with GitHub. */
 export function LiveWorkProvider({
   login,
   children,
@@ -55,66 +67,38 @@ export function LiveWorkProvider({
   login: string;
   children: React.ReactNode;
 }) {
-  const [data, setData] = useState<WorkData | null>(null);
-  const [failure, setFailure] = useState<Failure | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const isBusy = useRef(false);
-  const lastLoadedAt = useRef(0);
-
-  const load = useCallback(
-    async (force: boolean) => {
-      if (isBusy.current) return;
-      isBusy.current = true;
-      const result = await requestWork(force);
-      if (result.ok && result.data.me.login !== login) {
-        reloadForNewAccount(result.data.me.login);
-        setFailure({ ok: false, error: "signed-out" }); // Seen only if reloading did not help.
-      } else if (result.ok) {
-        sessionStorage.removeItem("courtside:reloaded-for");
-        setData(result.data);
-        setFailure(null);
-        lastLoadedAt.current = Date.now();
-      } else {
-        setFailure(result);
-      }
-      setIsLoading(false);
-      isBusy.current = false;
-    },
-    [login],
-  );
-
-  const refresh = useCallback(() => {
-    setIsLoading(true);
-    void load(true);
-  }, [load]);
+  // The same on the server and in the first browser render. Saved work comes right after.
+  const [state, setState] = useState<SyncState>(FIRST_STATE);
+  const syncer = useRef<Syncer | null>(null);
 
   useEffect(() => {
-    // The state updates happen after the request, not during the effect.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load(false);
+    const current = new Syncer({
+      login,
+      tools: browserTools,
+      onChange: setState,
+      onOtherAccount: reloadForNewAccount,
+      onSynced: forgetReload,
+    });
+    syncer.current = current;
+    void current.start();
 
-    // Coming back from GitHub is the moment a finished card should disappear.
-    // Ignore quick tab switches, and never ask GitHub more than every 15 seconds.
-    function onReturn() {
-      if (document.visibilityState !== "visible") return;
-      const age = Date.now() - lastLoadedAt.current;
-      if (age > 15_000) void load(true);
-    }
-    const timer = setInterval(() => {
-      const isOld = Date.now() - lastLoadedAt.current > STALE_AFTER_MS;
-      if (isOld && document.visibilityState === "visible") void load(false);
-    }, STALE_AFTER_MS);
-    document.addEventListener("visibilitychange", onReturn);
+    const isVisible = () => document.visibilityState === "visible";
+    // Coming back from GitHub is the moment a finished card should move on.
+    const onVisibility = () => (isVisible() ? current.returned() : current.left());
+    const timer = setInterval(() => isVisible() && current.tick(), CHECK_CLOCK_EVERY_MS);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       clearInterval(timer);
-      document.removeEventListener("visibilitychange", onReturn);
+      document.removeEventListener("visibilitychange", onVisibility);
+      current.stop();
+      syncer.current = null;
     };
-  }, [load]);
+  }, [login]);
+
+  const refresh = useCallback(() => syncer.current?.refresh(), []);
 
   return (
-    <WorkContext value={{ data, failure, isLoading, refresh, isDemo: false, basePath: "" }}>
-      {children}
-    </WorkContext>
+    <WorkContext value={{ ...state, refresh, isDemo: false, basePath: "" }}>{children}</WorkContext>
   );
 }
 
@@ -132,6 +116,7 @@ export function DemoWorkProvider({
         data,
         failure: null,
         isLoading: false,
+        progress: null,
         refresh: () => {},
         isDemo: true,
         basePath: "/demo",

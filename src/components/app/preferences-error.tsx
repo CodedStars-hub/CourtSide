@@ -7,7 +7,7 @@ export function PreferencesError() {
   const { error } = usePreferences();
   if (!error) return null;
   return (
-    <p role="alert" className="mb-5 rounded-lg bg-sunken px-4 py-3 text-sm">
+    <p role="alert" className="m-4 rounded-2xl bg-surface p-5">
       {error}
     </p>
   );
