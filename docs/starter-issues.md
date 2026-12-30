@@ -14,26 +14,18 @@ Ready to copy into GitHub issues. Check that each one still applies first.
 
 **Why:** "gracias" or "merci" from a maintainer should not ask you to act. **Do:** extend the praise check in `src/lib/rules/text.ts`. **Done when:** the new words stay silent, and "merci, can you add a test?" still needs a reply.
 
-### 4. Keyboard shortcut for search
+### 4. Export contributions as CSV
 
-**Why:** people who check often want to search at once. **Do:** focus the search box on `/`, unless the user is typing in a field. **Done when:** a browser test covers both cases, and the shortcut is shown near the box.
+**Why:** some contributors keep a spreadsheet. **Do:** export the list on screen. Protect against spreadsheet formulas in titles, such as `=1+1`. **Done when:** tests cover commas, quotes, line breaks and formulas.
 
-### 5. Copy Impact as text
+### 5. Better help for merge conflicts
 
-**Why:** people want their totals in a resume. **Do:** add a **Copy summary** button on Impact. **Done when:** it copies a short, correct text and confirms it to screen readers.
+**Why:** a first conflict is scary. **Do:** improve the `steps` in the `merge-conflict` rule with exact, safe steps. **Done when:** a beginner can follow it without searching the web.
 
-### 6. Export My work as CSV
+### 6. High contrast check
 
-**Why:** some contributors keep a spreadsheet. **Do:** export the filtered list. Protect against spreadsheet formulas in titles, such as `=1+1`. **Done when:** tests cover commas, quotes, line breaks and formulas.
+**Why:** some people use forced colors in Windows. **Do:** view every demo screen with forced colors and fix anything that disappears. **Done when:** stages, focus and the current page are visible, with before and after screenshots.
 
-### 7. Better help for merge conflicts
-
-**Why:** a first conflict is scary. **Do:** improve the `help` text in the `merge-conflict` rule with exact, safe steps. **Done when:** a beginner can follow it without searching the web.
-
-### 8. High contrast check
-
-**Why:** some people use forced colors in Windows. **Do:** view every demo screen with forced colors and fix anything that disappears. **Done when:** labels, focus and the current page are visible, with before and after screenshots.
-
-### 9. Print styles for Impact
+### 7. Print styles for Impact
 
 **Why:** some programs ask for a PDF. **Do:** hide navigation and keep the chart readable in print. **Done when:** Impact prints cleanly on one or two pages.

@@ -2,14 +2,14 @@
 
 **Know when the ball is in your court.**
 
-Courtside reads your open source pull requests and issues on GitHub and tells you which ones need you, and which are waiting on someone else. GitHub notifications say that something happened. Courtside says whether you have to act.
+Courtside tracks your open source contributions: every pull request and issue on GitHub, where it stands, and what to do next. GitHub notifications say that something happened. Courtside says whether you have to act.
 
-- **Needs you:** one card per piece of work, with what to do and a button to the exact place on GitHub.
-- **My work:** everything you opened, were assigned or commented on, with filters.
-- **Impact:** your merged pull requests by organization and month.
-- **Programs:** progress in programs such as Social Winter of Code (SWoC), as an estimate.
+- **Home:** what needs you now, what changed, and your totals.
+- **Contributions:** each one is a tall card with its path from opened to merged, the next step, and one button to the exact place on GitHub. Four stages: Your turn, To start, Waiting and Done.
+- **Impact:** your merged pull requests by month and project, with a summary to copy for your resume.
+- **Programs:** your points in programs such as Social Winter of Code (SWoC), as an estimate, and what is missing.
 
-It is read only: it never posts, comments or changes anything on GitHub. It uses fixed rules, not AI, and every card explains why it is there.
+It is read only: it never posts, comments or changes anything on GitHub. It uses fixed rules, not AI, so the same data always gives the same answer.
 
 ## Run it
 
@@ -32,7 +32,8 @@ To see your own work, connect a GitHub OAuth App. This takes about two minutes.
 2. Fill in:
    - **Application name:** Courtside local
    - **Homepage URL:** `http://localhost:3000`
-   - **Authorization callback URL:** `http://localhost:3000/api/auth/callback`
+   - **Redirect URI** (or Authorization callback URL): `http://localhost:3000/api/auth/callback`
+   - **Expire user access tokens:** leave this off. Courtside does not renew expired tokens yet
 3. Choose **Register application**, then **Generate a new client secret**.
 4. Copy the example settings, then fill in the client ID and secret:
 
@@ -47,21 +48,21 @@ GitHub's permission page should ask for public information only. Courtside reque
 
 ## Settings
 
-| Name                                       | Needed     | What it does                                           |
-| ------------------------------------------ | ---------- | ------------------------------------------------------ |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | To sign in | From your GitHub OAuth App                             |
-| `SESSION_SECRET`                           | To sign in | Encrypts the session cookie. At least 32 characters    |
-| `APP_URL`                                  | To sign in | Where the app runs, such as `http://localhost:3000`    |
-| `DATABASE_URL`                             | No         | Postgres. Without it, preferences stay in your browser |
+| Name                                       | Needed     | What it does                                            |
+| ------------------------------------------ | ---------- | ------------------------------------------------------- |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | To sign in | From your GitHub OAuth App                              |
+| `SESSION_SECRET`                           | To sign in | Encrypts the session cookie. At least 32 characters     |
+| `APP_URL`                                  | To sign in | Where the app runs, such as `http://localhost:3000`     |
+| `DATABASE_URL`                             | No         | Postgres. Without it, your choices stay in your browser |
 
 To save preferences in a database, set `DATABASE_URL` and run `npm run db:migrate`.
 
-## How the rules work
+## How it works
 
-1. `src/lib/github` fetches your items and converts them to our own types.
-2. `src/lib/rules` checks each item against 15 small rules, in priority order. It is a pure function with no network calls, and the current time is an input, so the same data always gives the same answer.
-3. If any rule says it is your turn, it is your turn. Otherwise it is their turn, and the card says who moves next.
-4. When you act on GitHub and come back, the cards are worked out again and the finished one is gone.
+1. **Read:** `src/lib/github` fetches your items and converts them to our own types. `/api/work` sends them to the browser as a stream, so you can see the count grow.
+2. **Save:** `src/lib/sync` keeps them in your browser. The app opens at once, and later syncs read only what can have changed. The server keeps no copy, and signing out deletes yours.
+3. **Decide:** `src/lib/rules` checks each item against 15 small rules, in priority order, and `src/lib/stages` puts it in one of the four stages. These are pure functions, and the current time is an input.
+4. **Show:** every screen and count uses that one result. When you act on GitHub and come back, the card moves on.
 
 If a card is wrong, please [tell us](docs/report-a-wrong-card.md). Every wrong card becomes a test.
 

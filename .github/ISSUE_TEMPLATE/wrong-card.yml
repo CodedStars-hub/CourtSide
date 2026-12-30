@@ -6,14 +6,14 @@ body:
     id: said
     attributes:
       label: What did the card say?
-      description: Include the text from "Why is this here?" if you can.
+      description: Its stage and its next step.
     validations:
       required: true
   - type: dropdown
     id: expected
     attributes:
       label: What should it be?
-      options: [My turn, Their turn, Finished, Right place but wrong words, A card is missing]
+      options: [Your turn, To start, Waiting, Done, Right place but wrong words, A card is missing]
     validations:
       required: true
   - type: textarea
