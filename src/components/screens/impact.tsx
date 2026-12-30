@@ -6,7 +6,7 @@ import { plural } from "@/components/impact/plural";
 import { OrganizationList, RepoList } from "@/components/impact/repo-split";
 import { WorkGate } from "@/components/impact/work-gate";
 import { Message } from "@/components/ui/message";
-import { buttonStyles, panelStyles } from "@/components/ui/styles";
+import { buttonStyles, pageTitle } from "@/components/ui/styles";
 import { getImpact } from "@/lib/impact";
 import type { WorkData } from "@/lib/types";
 import Link from "next/link";
@@ -14,8 +14,8 @@ import Link from "next/link";
 export function ImpactScreen() {
   return (
     <>
-      <h1 className="font-wide text-2xl sm:text-3xl">Impact</h1>
-      <p className="mt-1 mb-6 text-muted">
+      <h1 className={pageTitle}>Impact</h1>
+      <p className="mt-2 mb-8 text-muted sm:mb-10">
         What you have finished in other people&apos;s projects.
       </p>
       <WorkGate>{(data) => <ImpactContent data={data} />}</WorkGate>
@@ -28,7 +28,7 @@ function ImpactContent({ data }: { data: WorkData }) {
   const { total, organizations, byOrg, byMonth, ownRepos } = getImpact(data.items);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-12">
       {total === 0 ? (
         <Message
           title="No merged pull requests here yet"
@@ -42,7 +42,7 @@ function ImpactContent({ data }: { data: WorkData }) {
         </Message>
       ) : (
         <>
-          <dl className="flex flex-wrap gap-x-12 gap-y-4">
+          <dl className="flex flex-wrap gap-x-16 gap-y-6">
             <Total label={total === 1 ? "merged pull request" : "merged pull requests"}>
               {total}
             </Total>
@@ -75,8 +75,8 @@ function ImpactContent({ data }: { data: WorkData }) {
 function Total({ label, children }: { label: string; children: number }) {
   return (
     <div className="flex flex-col-reverse">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="font-wide text-5xl">{children}</dd>
+      <dt className="mt-2 text-sm text-muted">{label}</dt>
+      <dd className="font-display text-6xl tabular-nums sm:text-7xl">{children}</dd>
     </div>
   );
 }
@@ -91,8 +91,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={`p-4 sm:p-6 ${panelStyles}`}>
-      <h2 id={id} className="mb-4 text-lg font-semibold">
+    <section aria-labelledby={id} className="border-t border-line pt-6">
+      <h2 id={id} className="mb-5 font-semibold">
         {title}
       </h2>
       {children}
