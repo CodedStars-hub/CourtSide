@@ -37,7 +37,7 @@ function Table({ data }: { data: WorkData }) {
           <tr>
             {["Item", "State", "Lane", "Reasons", "Waiting for", "Since", "Updated", "Notes"].map(
               (name) => (
-                <th key={name} scope="col" className="border border-line bg-sunken p-2">
+                <th key={name} scope="col" className="border border-line bg-surface p-2">
                   {name}
                 </th>
               ),
@@ -60,7 +60,8 @@ function Table({ data }: { data: WorkData }) {
                 <ol className="list-decimal pl-4">
                   {verdict.reasons.map((reason) => (
                     <li key={`${reason.rule}:${reason.url}`}>
-                      <strong>{reason.rule}</strong> ({reason.lane}, {reason.label}): {reason.text}{" "}
+                      <strong>{reason.rule}</strong> ({reason.lane}, {reason.label}):{" "}
+                      {reason.action}. {reason.text}{" "}
                       <span className="text-muted">Since {reason.since}</span>
                     </li>
                   ))}
