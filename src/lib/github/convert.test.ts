@@ -73,7 +73,7 @@ describe("list items", () => {
       myRoles: [],
       repo: { isMine: false },
     });
-    const mine = { nameWithOwner: "Octo-Student/notes", url: "https://github.com/x" };
+    const mine = { ...raw.repository, nameWithOwner: "Octo-Student/notes" };
     expect(toLightItem({ ...raw, repository: mine }, ME, noFacts).repo.isMine).toBe(true);
   });
 });

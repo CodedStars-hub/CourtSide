@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { createRunner, type GraphqlRunner } from "./client";
 import { GithubError } from "./errors";
 import { fetchWork, type FetchOptions } from "./fetch-work";
+import { readViewer } from "./viewer";
 import type { RawRollup } from "./raw";
 import {
   fakeGithub,
@@ -21,8 +22,9 @@ import {
 } from "./test-helpers";
 
 const me = { login: ME, avatarUrl: null };
-const load = (run: GraphqlRunner, options: FetchOptions = {}) =>
+const read = (run: GraphqlRunner, options: FetchOptions = {}) =>
   fetchWork(run, me, NOW, { pause: async () => {}, followUpCache: new Map(), ...options });
+const load = async (run: GraphqlRunner) => (await read(run)).data;
 
 /** Answers each requested id from the given details. */
 const detailsHandler =
@@ -51,6 +53,14 @@ test("an issue that only mentions me has no role", async () => {
     Details: detailsHandler(rawIssue(2)),
   });
   expect((await load(run)).items[0]).toMatchObject({ myRoles: [], mentionsMe: true });
+});
+
+test("knows the picture of the project", async () => {
+  const { run } = fakeGithub({
+    Search: searchHandler({ "is:pr is:open": [rawListItem("PullRequest", 1)] }),
+    Details: detailsHandler(rawPr(1)),
+  });
+  expect((await load(run)).items[0].repo.avatarUrl).toBe("https://avatars.example/example/app");
 });
 
 test("every search asks for public items only", async () => {
@@ -155,24 +165,29 @@ describe("when GitHub partly fails", () => {
     expect((await load(run)).items[0].detail).toBe("partial");
   });
 
-  test("fills gaps from the last good data", async () => {
-    const works = fakeGithub({
-      Search: searchHandler({
-        "is:pr is:open": [openPr],
-        "is:merged": [rawListItem("PullRequest", 9, { state: "MERGED" })],
-      }),
-      Details: detailsHandler(rawPr(1, { reviewDecision: "APPROVED" })),
-    });
-    const previous = await load(works.run);
-    const broken = fakeGithub({
-      Search: mergedSearchFails,
-      Details: () => {
+  test("says which part has gaps", async () => {
+    const noGaps = { open: false, finished: false, links: false };
+    const good = fakeGithub({ Search: searchHandler({}) });
+    expect((await read(good.run)).gaps).toEqual(noGaps);
+
+    const failing =
+      (text: string): Handler =>
+      (variables) => {
+        if (String(variables.q).includes(text)) throw new GithubError("unavailable");
+        return searchPage([]);
+      };
+    const noMerged = fakeGithub({ Search: failing("is:merged") });
+    expect((await read(noMerged.run)).gaps).toEqual({ ...noGaps, finished: true });
+    const noAssigned = fakeGithub({ Search: failing("is:open assignee:") });
+    expect((await read(noAssigned.run)).gaps).toEqual({ ...noGaps, open: true });
+
+    const noLinks = fakeGithub({
+      Search: searchHandler({ "is:merged": [{ ...openPr, state: "MERGED", body: "Fixes #5" }] }),
+      PerRepo: () => {
         throw new GithubError("unavailable");
       },
     });
-    const { items } = await load(broken.run, { previous });
-    expect(items.map((item) => item.number)).toEqual([1, 9]);
-    expect(items[0]).toMatchObject({ detail: "partial", pr: { reviewDecision: "approved" } });
+    expect((await read(noLinks.run)).gaps).toEqual({ ...noGaps, links: true });
   });
 
   test("stops asking after a rate limit", async () => {
@@ -339,36 +354,76 @@ describe("review threads", () => {
 });
 
 describe("who is signed in", () => {
-  const viewer =
-    (login: string, databaseId = 42): Handler =>
-    () => ({ data: { viewer: { login, databaseId, avatarUrl: "new.png" } } });
-  const oldMe = { userId: 42, login: "old-name", avatarUrl: "old.png" };
+  const viewer = { login: ME, databaseId: 42, avatarUrl: "new.png" };
 
-  test("uses the new login after a rename", async () => {
-    const { run } = fakeGithub({
-      Viewer: viewer(ME),
-      Search: searchHandler({ [`is:pr is:open author:${ME}`]: [rawListItem("PullRequest", 1)] }),
-      Details: detailsHandler(rawPr(1)),
-    });
-    const work = await fetchWork(run, oldMe, NOW, { followUpCache: new Map() });
-    expect(work.me).toEqual({ login: ME, avatarUrl: "new.png" });
-    expect(work.items[0].myRoles).toEqual(["author"]);
+  test("reads the current login and picture", async () => {
+    const { run } = fakeGithub({ Viewer: () => ({ data: { viewer } }) });
+    expect(await readViewer(run, 42)).toEqual({ login: ME, avatarUrl: "new.png" });
   });
 
   test("refuses a token that belongs to someone else", async () => {
-    const { run } = fakeGithub({ Viewer: viewer(ME, 7), Search: searchHandler({}) });
-    await expect(fetchWork(run, oldMe, NOW)).rejects.toMatchObject({ kind: "unauthorized" });
+    const { run } = fakeGithub({ Viewer: () => ({ data: { viewer } }) });
+    await expect(readViewer(run, 7)).rejects.toMatchObject({ kind: "unauthorized" });
   });
 
-  test("keeps the known login when GitHub does not say", async () => {
-    const { run } = fakeGithub({
-      Viewer: () => {
-        throw new GithubError("unavailable");
-      },
-      Search: searchHandler({}),
-    });
-    expect((await fetchWork(run, oldMe, NOW)).me.login).toBe("old-name");
+  test("does not guess when GitHub does not say", async () => {
+    const { run } = fakeGithub({});
+    await expect(readViewer(run, 42)).rejects.toMatchObject({ kind: "unavailable" });
   });
+});
+
+describe("reading only changes", () => {
+  test("limits finished work by date and always reads all open work", async () => {
+    const seen: string[] = [];
+    const { run } = fakeGithub({
+      Search: ({ q }) => {
+        seen.push(String(q));
+        return searchPage([]);
+      },
+    });
+    const { mode } = await read(run, { since: "2027-01-19T08:00:00.000Z" });
+    expect(mode).toBe("changes");
+    const limited = seen.filter((q) => q.includes("updated:>=2027-01-19T08:00:00Z"));
+    expect(limited).toHaveLength(4);
+    expect(limited.every((q) => q.includes("is:merged") || q.includes("is:closed"))).toBe(true);
+    expect(seen.filter((q) => q.includes("is:open"))).toHaveLength(5);
+  });
+
+  test("reads the details of open items that did not change", async () => {
+    const { run } = fakeGithub({
+      Search: searchHandler({ "is:pr is:open": [rawListItem("PullRequest", 1)] }),
+      Details: detailsHandler(rawPr(1, {}, { statusCheckRollup: rollup(rawRun("a")) })),
+    });
+    const { data } = await read(run, { since: NOW });
+    expect(data.items[0].detail).toBe("full");
+  });
+});
+
+test("tells the counts early, then exactly", async () => {
+  const mine = rawListItem("Issue", 2, { assignees: nodes({ login: ME }) });
+  const { run } = fakeGithub({
+    Search: ({ q, after }) => {
+      const text = String(q);
+      if (text.includes("is:merged")) {
+        const page = Array.from({ length: 50 }, (_, i) =>
+          rawListItem("PullRequest", i + (after ? 150 : 100), { state: "MERGED" }),
+        );
+        return after ? searchPage(page.slice(0, 20), 70) : searchPage(page, 70, "next");
+      }
+      // Found by two searches, but it is one issue.
+      if (text.includes("is:open author") || text.includes("is:open assignee")) {
+        return searchPage(text.includes("is:issue") ? [mine] : []);
+      }
+      // Issues I only commented on are not my open work.
+      return searchPage(text.includes("commenter:") ? [rawListItem("Issue", 3)] : []);
+    },
+  });
+  const seen: unknown[] = [];
+  await read(run, { onProgress: (progress) => seen.push(progress) });
+  expect(seen).toEqual([
+    { open: 1, finished: 70 },
+    { open: 1, finished: 70 },
+  ]);
 });
 
 describe("an outage that starts after the searches", () => {

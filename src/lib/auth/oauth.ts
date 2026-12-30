@@ -37,6 +37,8 @@ export function authorizeUrl(env: AuthEnv, state: string, codeVerifier: string):
   url.search = new URLSearchParams({
     client_id: env.clientId,
     redirect_uri: callbackUrl(env),
+    // Many people have two accounts. Without this GitHub quietly uses the one in the browser.
+    prompt: "select_account",
     state,
     code_challenge: codeChallenge(codeVerifier),
     code_challenge_method: "S256",

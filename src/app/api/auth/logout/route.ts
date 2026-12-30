@@ -1,7 +1,6 @@
 import { getAuthEnv } from "@/lib/auth/env";
 import { redirectTo } from "@/lib/auth/redirect";
 import { getSession } from "@/lib/auth/session";
-import { workCache } from "@/lib/github/work-service";
 
 export async function POST(request: Request): Promise<Response> {
   const env = getAuthEnv();
@@ -13,7 +12,7 @@ export async function POST(request: Request): Promise<Response> {
     return new Response("Please sign out from the app itself.", { status: 403 });
   }
 
-  if (session.userId) workCache.forget(session.userId);
+  // The form also deletes the saved work, which only the browser can do.
   session.destroy();
   // 303 makes the browser load "/" with GET.
   return redirectTo("/", 303);

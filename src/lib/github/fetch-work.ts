@@ -1,3 +1,4 @@
+import type { Progress, WorkResult } from "@/lib/sync/events";
 import type { LinkedItem, WorkData, WorkItem } from "@/lib/types";
 import { wait, type GraphqlRunner } from "./client";
 import { addDetails, toLightItem, toLinkedItem } from "./convert";
@@ -9,10 +10,10 @@ import {
   referenceKey,
   retryMergeable,
 } from "./details";
-import { GithubError, toGithubError } from "./errors";
+import { GithubError } from "./errors";
 import { fetchFollowUpDays, type FollowUpCache } from "./follow-up-days";
-import { VIEWER_QUERY } from "./queries";
-import type { RawListItem, RawViewer } from "./raw";
+import { linkMyPullRequests } from "./link";
+import type { RawListItem } from "./raw";
 import { buildSearches, runSearch, type SearchResult } from "./search";
 import { closingReferences, type IssueReference } from "./text";
 
@@ -22,14 +23,23 @@ const FOLLOW_UP_WAIT_MS = 6_000;
 const MAX_TEXT_REFERENCES = 200;
 const MAX_FINISHED_BODY = 300;
 
-export type SignedIn = WorkData["me"] & {
-  /** GitHub's numeric id. When given, the token must belong to this account. */
-  userId?: number;
-};
+type SearchName = keyof ReturnType<typeof buildSearches>;
+type SearchResults = Record<SearchName, SearchResult>;
+
+const FINISHED_SEARCHES: SearchName[] = [
+  "mergedPrs",
+  "closedPrs",
+  "closedIssues",
+  "closedAssigned",
+];
+/** Issues I only commented on, or that only mention me, are not counted as my open work. */
+const MY_OPEN_SEARCHES: SearchName[] = ["openPrs", "openIssues", "assigned"];
 
 export interface FetchOptions {
-  /** The last good data. Fills gaps if GitHub partly fails. */
-  previous?: WorkData | null;
+  /** Read only finished work that changed after this. null or missing: read all of it. */
+  since?: string | null;
+  /** Called when the counts are known, and again when the lists are complete. */
+  onProgress?: (progress: Progress) => void;
   /** Replaced in tests, so they do not really wait. */
   pause?: typeof wait;
   followUpCache?: FollowUpCache;
@@ -40,29 +50,23 @@ export interface FetchOptions {
  *
  * 1. Searches give a light list of their items.
  * 2. Open items get full details, in batches.
- * 3. Whatever fails is described in `warnings`; the rest is still returned.
+ * 3. Whatever fails is described in `warnings` and `gaps`; the rest is still returned.
  *
  * Throws a GithubError only when nothing useful was loaded, or when GitHub no
  * longer accepts the sign-in.
  */
 export async function fetchWork(
   sendQuery: GraphqlRunner,
-  signedIn: SignedIn,
+  me: WorkData["me"],
   now: string,
   options: FetchOptions = {},
-): Promise<WorkData> {
-  const { previous = null, pause = wait, followUpCache } = options;
+): Promise<WorkResult> {
+  const { since = null, onProgress = () => {}, pause = wait, followUpCache } = options;
   const run = stopWhenRefused(sendQuery);
   const warnings: string[] = [];
 
   // ---------- 1. Lists ----------
-  // Both at once: a rename is rare, so the first searches are nearly always right.
-  const [me, firstResults] = await Promise.all([
-    readViewer(run, signedIn),
-    runSearches(run, signedIn.login, now),
-  ]);
-  const results =
-    me.login === signedIn.login ? firstResults : await runSearches(run, me.login, now);
+  const results = await runSearches(run, buildSearches(me.login, now, since), now, onProgress);
   throwIfUseless(Object.values(results));
 
   const failed = Object.values(results).filter((result) => result.error);
@@ -83,7 +87,7 @@ export async function fetchWork(
   // ---------- 2. Details ----------
   const open = raws.filter((raw) => raw.state === "OPEN");
   const openRepos = [...new Set(open.map((raw) => raw.repository.nameWithOwner))];
-  const [detailsResult, textIssues, followUpDays] = await Promise.all([
+  const [detailsResult, textLinks, followUpDays] = await Promise.all([
     fetchDetails(
       run,
       open.map((raw) => raw.id),
@@ -112,7 +116,7 @@ export async function fetchWork(
   let missingDetails = 0;
   for (const raw of raws) {
     const light = items.get(raw.id)!;
-    for (const issue of textIssues.get(raw.id) ?? []) light.pr?.closesIssues.push(issue);
+    for (const issue of textLinks.issues.get(raw.id) ?? []) light.pr?.closesIssues.push(issue);
     if (raw.state !== "OPEN") {
       // Nothing reads long texts of finished work, and there can be hundreds.
       light.body = light.body.slice(0, MAX_FINISHED_BODY);
@@ -148,37 +152,58 @@ export async function fetchWork(
   }
 
   // ---------- 3. Put it together ----------
-  const list = fillGaps([...items.values()], previous, failed.length > 0);
-  linkMyPullRequests(list);
-  return { me, items: list, fetchedAt: now, warnings, followUpDays };
+  const hasFailed = (name: string) => results[name as SearchName].error !== null;
+  const isFinished = (name: string) => FINISHED_SEARCHES.includes(name as SearchName);
+  const failedNames = Object.keys(results).filter(hasFailed);
+  return {
+    mode: since ? "changes" : "full",
+    data: {
+      me,
+      items: linkMyPullRequests([...items.values()]),
+      fetchedAt: now,
+      warnings,
+      followUpDays,
+    },
+    gaps: {
+      open: failedNames.some((name) => !isFinished(name)),
+      finished: failedNames.some(isFinished),
+      links: textLinks.failed,
+    },
+  };
 }
 
-/** The account's current login, which may have been renamed since signing in. */
-async function readViewer(run: GraphqlRunner, signedIn: SignedIn): Promise<WorkData["me"]> {
-  const known = { login: signedIn.login, avatarUrl: signedIn.avatarUrl };
-  try {
-    const { data } = await run<{ viewer?: RawViewer }>(VIEWER_QUERY, {});
-    if (!data?.viewer) return known;
-    const { login, databaseId, avatarUrl } = data.viewer;
-    if (signedIn.userId && databaseId && databaseId !== signedIn.userId) {
-      throw new GithubError("unauthorized");
-    }
-    return { login, avatarUrl };
-  } catch (error) {
-    if (toGithubError(error).kind === "unauthorized") throw error;
-    return known;
-  }
-}
-
-type SearchResults = Record<keyof ReturnType<typeof buildSearches>, SearchResult>;
-
-async function runSearches(run: GraphqlRunner, login: string, now: string) {
-  const entries = await Promise.all(
-    Object.entries(buildSearches(login, now)).map(
-      async ([name, search]) => [name, await runSearch(run, search, now)] as const,
+async function runSearches(
+  run: GraphqlRunner,
+  searches: ReturnType<typeof buildSearches>,
+  now: string,
+  onProgress: (progress: Progress) => void,
+): Promise<SearchResults> {
+  const started: Partial<SearchResults> = {};
+  const names = Object.keys(searches) as SearchName[];
+  await Promise.all(
+    names.map((name) =>
+      runSearch(run, searches[name], now, (result) => {
+        started[name] = result;
+        if (names.every((other) => started[other])) onProgress(count(started as SearchResults));
+      }),
     ),
   );
-  return Object.fromEntries(entries) as SearchResults;
+  const results = started as SearchResults;
+  onProgress(count(results));
+  return results;
+}
+
+/** One issue can be in two searches. What is not read yet is counted from GitHub's totals. */
+function count(results: SearchResults): Progress {
+  function countIn(names: SearchName[]): number {
+    const lists = names.map((name) => results[name]);
+    const read = new Set(lists.flatMap((list) => list.items.map((item) => item.id)));
+    const unread = lists.map((list) =>
+      list.error ? 0 : Math.max(0, list.total - list.items.length),
+    );
+    return unread.reduce((sum, n) => sum + n, read.size);
+  }
+  return { open: countIn(MY_OPEN_SEARCHES), finished: countIn(FINISHED_SEARCHES) };
 }
 
 /** After a rate limit or a refused token, more requests only make things worse. */
@@ -226,7 +251,7 @@ function removeDuplicates(raws: RawListItem[]): RawListItem[] {
 async function fetchIssuesFromText(
   run: GraphqlRunner,
   raws: RawListItem[],
-): Promise<Map<string, LinkedItem[]>> {
+): Promise<{ issues: Map<string, LinkedItem[]>; failed: boolean }> {
   const wanted: { prId: string; reference: IssueReference }[] = [];
   const prs = raws
     .filter((raw) => raw.__typename === "PullRequest" && raw.state !== "CLOSED")
@@ -252,41 +277,9 @@ async function fetchIssuesFromText(
       const issue = issues.get(referenceKey(reference));
       if (issue) result.set(prId, [...(result.get(prId) ?? []), toLinkedItem(issue)]);
     }
+    return { issues: result, failed: false };
   } catch {
     // The main links came with the search, so carry on without these.
-  }
-  return result;
-}
-
-/** Uses the last good data where this load has gaps. Those items stay "partial". */
-export function fillGaps(
-  items: WorkItem[],
-  previous: WorkData | null,
-  someSearchFailed: boolean,
-): WorkItem[] {
-  if (!previous) return items;
-  const old = new Map(previous.items.map((item) => [item.id, item]));
-
-  const filled = items.map((item) => {
-    const before = old.get(item.id);
-    if (item.detail !== "partial" || !before || before.detail === "light") return item;
-    return { ...item, comments: before.comments, pr: before.pr, issue: before.issue };
-  });
-  if (!someSearchFailed) return filled;
-
-  const loaded = new Set(items.map((item) => item.id));
-  return [...filled, ...previous.items.filter((item) => !loaded.has(item.id))];
-}
-
-/** GitHub can miss a link from issue to pull request that we found in the text. */
-function linkMyPullRequests(items: WorkItem[]): void {
-  const byId = new Map(items.map((item) => [item.id, item]));
-  for (const pr of items) {
-    for (const closes of pr.pr?.closesIssues ?? []) {
-      const links = byId.get(closes.id)?.issue?.linkedPullRequests;
-      if (!links || links.some((link) => link.id === pr.id)) continue;
-      const { id, number, title, url, state, author, createdAt, labels } = pr;
-      links.push({ id, number, title, url, state, author, createdAt, labels });
-    }
+    return { issues: result, failed: true };
   }
 }

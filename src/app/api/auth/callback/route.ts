@@ -29,5 +29,5 @@ export async function GET(request: Request): Promise<Response> {
     // Not logged: the error could contain the code or token.
     return redirectWithError("sign-in-failed");
   }
-  return redirectTo("/needs-you");
+  return redirectTo("/home");
 }

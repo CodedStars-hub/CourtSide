@@ -19,6 +19,7 @@ export type RawActor = { __typename: string; login: string } | null;
 export interface RawRepo {
   nameWithOwner: string;
   url: string;
+  owner: { avatarUrl: string };
 }
 
 export interface RawLinked {
