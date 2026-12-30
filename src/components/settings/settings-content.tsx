@@ -1,84 +1,75 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useWork } from "@/components/app/work-provider";
-import { buttonStyles, linkStyles, pageTitle } from "@/components/ui/styles";
-import { usePreferences } from "@/lib/storage/use-preferences";
+import { Page } from "@/components/ui/page";
+import { linkStyles, panelStyles, sectionTitle } from "@/components/ui/styles";
 import { DeleteData } from "./delete-data";
 import { FollowUpSettings } from "./follow-up-settings";
-import { HiddenCards } from "./hidden-cards";
-import { SavedViews } from "./saved-views";
+import { PutAway } from "./put-away";
 
 export function SettingsContent({ hasDatabase }: { hasDatabase: boolean }) {
-  const { isDemo, basePath } = useWork();
-  const { ready, update } = usePreferences();
-  const router = useRouter();
+  const { isDemo } = useWork();
   const isInAccount = hasDatabase && !isDemo;
 
-  function showTour() {
-    update((preferences) => ({ ...preferences, tourDone: false }));
-    router.push(`${basePath}/needs-you`);
-  }
-
   return (
-    <>
-      <h1 className={`mb-8 sm:mb-10 ${pageTitle}`}>Settings</h1>
-      <div className="divide-y divide-line border-t border-line">
-        <Section id="follow-up" title="When to follow up">
+    <Page title="Settings">
+      <div className="max-w-3xl space-y-5.5">
+        <Section
+          id="remind"
+          title="When to remind"
+          intro="We suggest a reminder when a project is quiet for longer than usual. You can choose your own time for each one."
+        >
           <FollowUpSettings />
         </Section>
-        <Section id="views" title="Saved views">
-          <SavedViews />
+        <Section
+          id="put-away"
+          title="Put away"
+          intro="Contributions you moved to Waiting yourself. They come back when something new happens."
+        >
+          <PutAway />
         </Section>
-        <Section id="hidden" title="Hidden cards">
-          <HiddenCards />
-        </Section>
-        <Section id="tour" title="Quick tour">
-          <p className="text-muted">Three short steps about the Needs you page.</p>
-          <button
-            type="button"
-            className={`mt-3 ${buttonStyles.secondary}`}
-            disabled={!ready}
-            onClick={showTour}
-          >
-            Show the tour again
-          </button>
-        </Section>
-        <Section id="data" title="Your data">
-          <p className="text-muted">
-            {isInAccount
-              ? "Your choices are saved in this app's database, linked to your GitHub account, so they follow you to other devices."
-              : "Your choices are saved in this browser only. Other devices and browsers do not see them."}{" "}
-            <Link href="/privacy" className={linkStyles}>
-              Read about privacy
-            </Link>
-          </p>
+        <Section
+          id="data"
+          title="Your data"
+          intro={
+            <>
+              {isInAccount
+                ? "Your choices are saved with your account. A copy of your work is in this browser."
+                : isDemo
+                  ? "Your choices in the demo are saved in this browser only."
+                  : "Your choices and a copy of your work are saved in this browser only."}{" "}
+              <Link href="/privacy" className={linkStyles}>
+                Read about privacy
+              </Link>
+            </>
+          }
+        >
           <DeleteData isDemo={isDemo} />
         </Section>
       </div>
-    </>
+    </Page>
   );
 }
 
 function Section({
   id,
   title,
+  intro,
   children,
 }: {
   id: string;
   title: string;
+  intro: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section
-      aria-labelledby={id}
-      className="grid gap-x-10 gap-y-2 py-8 md:grid-cols-[11rem_minmax(0,1fr)]"
-    >
-      <h2 id={id} className="font-medium">
+    <section aria-labelledby={id} className={`p-6 sm:p-8 ${panelStyles}`}>
+      <h2 id={id} className={sectionTitle}>
         {title}
       </h2>
-      <div className="min-w-0 text-sm">{children}</div>
+      <p className="mt-2 max-w-xl text-muted">{intro}</p>
+      <div className="mt-6">{children}</div>
     </section>
   );
 }
