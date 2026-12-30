@@ -38,17 +38,20 @@ export function wait(ms: number): Promise<void> {
 export interface TimeLimit {
   /** After this time every query fails at once. Milliseconds, like Date.now(). */
   deadline?: number;
+  /** Stops everything, for example when the browser goes away. */
+  signal?: AbortSignal;
   clock?: () => number;
 }
 
 export function createRunner(
   token: string,
-  { deadline = Infinity, clock = Date.now }: TimeLimit = {},
+  { deadline = Infinity, signal, clock = Date.now }: TimeLimit = {},
 ): GraphqlRunner {
   async function send<T>(query: string, variables: Record<string, unknown>) {
     const timeLeft = deadline - clock();
-    if (timeLeft <= 0) throw new GithubError("unavailable");
+    if (timeLeft <= 0 || signal?.aborted) throw new GithubError("unavailable");
 
+    const timeout = AbortSignal.timeout(Math.min(TIMEOUT_MS, timeLeft));
     let response: Response;
     try {
       response = await fetch(ENDPOINT, {
@@ -60,7 +63,7 @@ export function createRunner(
         },
         body: JSON.stringify({ query, variables }),
         cache: "no-store",
-        signal: AbortSignal.timeout(Math.min(TIMEOUT_MS, timeLeft)),
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       });
     } catch {
       throw new GithubError("unavailable");
@@ -78,7 +81,8 @@ export function createRunner(
     } catch (error) {
       // Short outages are common. Anything else would fail again straight away.
       const isOutage = error instanceof GithubError && error.kind === "unavailable";
-      if (!retry || !isOutage || clock() + RETRY_DELAY_MS >= deadline) throw error;
+      if (!retry || !isOutage || signal?.aborted || clock() + RETRY_DELAY_MS >= deadline)
+        throw error;
       await wait(RETRY_DELAY_MS);
       return send<T>(query, variables);
     }
