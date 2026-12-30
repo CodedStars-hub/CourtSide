@@ -1,11 +1,14 @@
-import type { ActionLane, Label, Reason, RuleId } from "@/lib/types";
+import type { ActionLane, Label, Quote, Reason, RuleId } from "@/lib/types";
 import type { Facts } from "./facts";
 
 /** What a rule reports when it fires. The engine adds the id, lane and `why`. */
 export interface Finding {
   label: Label;
+  /** The task as a short order, such as "Reply to @maya". It starts with a verb. */
+  action: string;
   text: string;
-  help?: string;
+  quote?: Quote | null;
+  steps?: string[];
   url: string;
   linkText: string;
   since: string;

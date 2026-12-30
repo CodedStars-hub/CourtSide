@@ -1,5 +1,5 @@
 import type { Rule } from "../rule";
-import { needsAnAnswer, quoteFrom } from "../text";
+import { needsAnAnswer, quoteFrom, quoteOf } from "../text";
 
 export const maintainerQuestion: Rule = {
   id: "maintainer-question",
@@ -10,6 +10,12 @@ export const maintainerQuestion: Rule = {
     if (!question) return null;
     return {
       label: "Reply",
+      action: `Reply to @${question.by}`,
+      quote: quoteOf(question.by, question.body),
+      steps: [
+        "Open the comment on GitHub.",
+        "Answer it, even if the answer is short. If they asked for a change, say when you will make it.",
+      ],
       text: quoteFrom(question.by, question.body),
       url: question.url,
       linkText: "Open comment",

@@ -23,8 +23,12 @@ export const staleWarning: Rule = {
     if (maintainerActivityAt && isAfter(maintainerActivityAt, warning.createdAt)) return null;
     return {
       label: "Reply",
+      action: "Reply to keep this open",
       text: "A bot will close this soon. Reply to keep it open.",
-      help: "1. Open the comment. 2. Reply that you are still working on it, or say what you are waiting for.",
+      steps: [
+        "Open the comment.",
+        "Reply that you are still working on it, or say what you are waiting for.",
+      ],
       url: warning.url,
       linkText: "Open comment",
       since: warning.createdAt,

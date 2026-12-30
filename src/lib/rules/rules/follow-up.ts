@@ -23,10 +23,17 @@ export const followUp: Rule = {
     const isStale = daysSince(facts.lastHumanActivityAt, ctx.now) >= STALE_AFTER_DAYS;
     return {
       label: "Follow up",
+      action: waiting.nextActor?.startsWith("@")
+        ? `Send ${waiting.nextActor} a reminder`
+        : "Send a polite reminder",
       text: isStale
         ? `Nothing has happened for ${dayCount(days)}. Follow up, finish it or close it.`
         : `${waiting.waitingFor} It has been ${dayCount(days)}, so a polite reminder is fine.`,
-      help: "1. Copy the message. 2. Post it as a comment. 3. If two reminders get no answer, it is fine to move on.",
+      steps: [
+        "Copy the message.",
+        "Post it as a comment.",
+        "If two reminders get no answer, it is fine to move on.",
+      ],
       url: item.url,
       linkText: item.pr ? "Open pull request" : "Open issue",
       since: waitingSince,

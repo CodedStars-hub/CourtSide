@@ -11,7 +11,12 @@ export function demoWork(now: string): WorkData {
   const ago = (days: number) => daysAgo(days, now);
   return {
     me: { login: ME, avatarUrl: null },
-    items: [...needsMe(ago), ...waitingOnThem(ago), ...onlyInMyWork(ago), ...finished(ago)],
+    items: [...needsMe(ago), ...waitingOnThem(ago), ...onlyInMyWork(ago), ...finished(ago)].map(
+      (item) => ({
+        ...item,
+        repo: { ...item.repo, avatarUrl: `/demo/${item.repo.name}.svg` },
+      }),
+    ),
     fetchedAt: now,
     warnings: [],
     followUpDays: { "example-labs/flashkv": 5 },
@@ -33,11 +38,9 @@ export function demoPreferences(now: string): Preferences {
     },
     snoozes: {},
     notMyTurn: {},
-    savedViews: [],
     followUpDays: {},
     followUpsSent: {},
-    lastVisitAt: daysAgo(3, now),
-    tourDone: false,
+    lastVisitAt: daysAgo(1.5, now),
   };
 }
 
@@ -236,7 +239,7 @@ function waitingOnThem(ago: Ago): WorkItem[] {
         title: "Show dates in local time",
         labels: ["SWoC27", "Easy"],
         createdAt: ago(6),
-        updatedAt: ago(2),
+        updatedAt: ago(1.4),
       },
       {
         reviewDecision: "approved",
@@ -244,7 +247,13 @@ function waitingOnThem(ago: Ago): WorkItem[] {
         reviewRequestedAt: ago(6),
         lastPushAt: ago(5),
         reviews: [
-          reviewed("ines", "approved", "LGTM, thanks!", ago(2), "example-tools/logpretty/pull/35"),
+          reviewed(
+            "ines",
+            "approved",
+            "LGTM, thanks!",
+            ago(1.4),
+            "example-tools/logpretty/pull/35",
+          ),
         ],
       },
     ),
@@ -418,7 +427,7 @@ function finished(ago: Ago): WorkItem[] {
   return [
     // During the season this one shows the "label missing" card: it has no level label.
     {
-      ...merged("example-tools/cronkit", 24, "Accept spaces in schedules", 2, "noor"),
+      ...merged("example-tools/cronkit", 24, "Accept spaces in schedules", 1.3, "noor"),
       labels: ["SWoC27"],
     },
     {

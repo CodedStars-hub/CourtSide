@@ -1,6 +1,10 @@
+import type { Quote } from "@/lib/types";
+
 /** Helpers that read what people wrote. They only look at words; no AI is involved. */
 
 const QUOTE_LENGTH = 140;
+/** Where a comment has its own space on the page. */
+const LONG_QUOTE_LENGTH = 420;
 
 /** Removes fenced code, quoted lines and hidden HTML comments. */
 export function stripCodeAndQuotes(body: string): string {
@@ -153,17 +157,23 @@ export function isAssignmentNote(body: string): boolean {
   );
 }
 
-/** The first 140 characters on one line, or null when there is nothing to quote. */
-export function quote(body: string): string | null {
+/** The first characters on one line (140 by default), or null when there is nothing to quote. */
+export function quote(body: string, maxLength = QUOTE_LENGTH): string | null {
   const text = stripCodeAndQuotes(body).replace(/\s+/g, " ").trim();
   if (text === "") return null;
   // Array.from keeps emoji whole.
   const letters = Array.from(text);
-  if (letters.length <= QUOTE_LENGTH) return text;
+  if (letters.length <= maxLength) return text;
   return `${letters
-    .slice(0, QUOTE_LENGTH - 1)
+    .slice(0, maxLength - 1)
     .join("")
     .trimEnd()}…`;
+}
+
+/** The comment with its writer, for the task page. */
+export function quoteOf(by: string, body: string): Quote | null {
+  const text = quote(body, LONG_QUOTE_LENGTH);
+  return text === null ? null : { by, text };
 }
 
 /** `@maya asked: "Can you add a test?"` */

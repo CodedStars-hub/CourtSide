@@ -28,12 +28,21 @@ export const claNeeded: Rule = {
     const isDco = /dco|developer certificate/i.test(check.name);
     return {
       label: "Fix",
+      action: isDco ? "Sign off your commits" : "Sign the contributor agreement",
       text: isDco
         ? "Your commits need a sign-off line."
         : "Sign the contributor agreement so this can be merged.",
-      help: isDco
-        ? "1. Open the check to see which commits need it. 2. Run: git commit --amend --signoff (for the last commit). 3. Push with --force-with-lease."
-        : "1. Open the check. 2. Follow its link and sign with your GitHub account. 3. Wait for the check to run again.",
+      steps: isDco
+        ? [
+            "Open the check to see which commits need it.",
+            "Run: git commit --amend --signoff (for the last commit).",
+            "Push with --force-with-lease.",
+          ]
+        : [
+            "Open the check.",
+            "Follow its link and sign with your GitHub account.",
+            "Wait for the check to run again.",
+          ],
       url: check.url ?? `${item.url}/checks`,
       linkText: "Open check",
       since: check.completedAt ?? myPr!.lastPushAt ?? item.updatedAt,

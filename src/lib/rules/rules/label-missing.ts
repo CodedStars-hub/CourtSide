@@ -24,8 +24,9 @@ export const labelMissing: Rule = {
       if (!warning) continue;
       return {
         label: "Follow up",
+        action: "Ask for the missing label",
         text: warning,
-        help: "1. Copy the message. 2. Post it as a comment on the merged pull request.",
+        steps: ["Copy the message.", "Post it as a comment on the merged pull request."],
         url: item.url,
         linkText: "Open pull request",
         since: item.mergedAt ?? item.updatedAt,
