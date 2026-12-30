@@ -25,7 +25,7 @@ export function MonthChart({ byMonth, now }: { byMonth: MonthCount[]; now: strin
   return (
     <div>
       <label className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <span className="font-medium">Show</span>
+        <span className="text-muted">Show</span>
         <span className="w-44">
           <select
             value={period}
@@ -53,9 +53,9 @@ export function MonthChart({ byMonth, now }: { byMonth: MonthCount[]; now: strin
               >
                 {count > 0 && (
                   <>
-                    <span className="text-xs font-semibold tabular-nums">{count}</span>
+                    <span className="text-xs font-medium tabular-nums">{count}</span>
                     <span
-                      className="mt-1 w-3/5 max-w-6 shrink-0 rounded-t-sm bg-court"
+                      className="mt-1 w-3/5 max-w-9 shrink-0 rounded-t bg-court"
                       // 85% leaves room for the number above the tallest column.
                       style={{ height: `${(count / highest) * 85}%` }}
                     />
@@ -80,7 +80,7 @@ export function MonthChart({ byMonth, now }: { byMonth: MonthCount[]; now: strin
       </figure>
 
       <details className="mt-1">
-        <summary className="flex min-h-11 items-center text-sm font-medium text-muted underline underline-offset-4 hover:text-ink">
+        <summary className="flex min-h-11 items-center text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-ink">
           See every month as a table
         </summary>
         <table className="mt-1 w-full max-w-sm text-sm">
@@ -89,10 +89,10 @@ export function MonthChart({ byMonth, now }: { byMonth: MonthCount[]; now: strin
           </caption>
           <thead>
             <tr className="border-b border-line-strong text-left">
-              <th scope="col" className="py-2 font-semibold">
+              <th scope="col" className="py-2 font-medium">
                 Month
               </th>
-              <th scope="col" className="py-2 text-right font-semibold">
+              <th scope="col" className="py-2 text-right font-medium">
                 Merged
               </th>
             </tr>
