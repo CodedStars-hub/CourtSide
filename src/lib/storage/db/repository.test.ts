@@ -78,7 +78,7 @@ describe("saving and loading", () => {
 
   it("saves nothing if one part fails", async () => {
     await save(SAM, samplePreferences);
-    const broken = { ...defaultPreferences, savedViews: [{ name: "a\0b", query: "" }] };
+    const broken = { ...defaultPreferences, joinedPrograms: ["a\0b"] };
     await expect(save(SAM, broken)).rejects.toThrow();
     expect(await load(SAM)).toEqual(samplePreferences);
   });

@@ -155,7 +155,7 @@ describe("/api/preferences", () => {
     expect(response.status).toBe(200);
   });
 
-  it.each(["", "{not json", "{}", validBody.replace('"tourDone":true', '"tourDone":"yes"')])(
+  it.each(["", "{not json", "{}", validBody.replace('"followUpDays":{', '"followUpDays":{"":0,')])(
     "refuses an invalid body",
     async (body) => {
       expect((await PUT(request("PUT", body))).status).toBe(400);

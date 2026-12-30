@@ -10,7 +10,8 @@ const join = (id: string) => (p: Preferences) => ({
   ...p,
   joinedPrograms: [...p.joinedPrograms, id],
 });
-const finishTour = (p: Preferences) => ({ ...p, tourDone: true });
+const VISIT = "2027-01-04T08:00:00Z";
+const visit = (p: Preferences) => ({ ...p, lastVisitAt: VISIT });
 
 /** Before every date in samplePreferences, so its snoozes stay. */
 const now = () => "2027-01-01T00:00:00Z";
@@ -206,12 +207,12 @@ describe("two windows", () => {
     const second = await openWindow(store);
     first.update(join("from-first"));
     second.update(join("from-second"));
-    second.update((p) => ({ ...p, savedViews: [] }));
+    second.update((p) => ({ ...p, followUpDays: {} }));
     await wait();
     expect(store.saved).toEqual({
       ...samplePreferences,
       joinedPrograms: [...samplePreferences.joinedPrograms, "from-first", "from-second"],
-      savedViews: [],
+      followUpDays: {},
     });
     await first.refresh();
     expect(first.getState().preferences).toEqual(second.getState().preferences);
@@ -222,9 +223,9 @@ describe("two windows", () => {
     const first = await openWindow(store);
     const second = await openWindow(store);
     await first.clearAll();
-    second.update(finishTour);
+    second.update(visit);
     await wait();
-    expect(store.saved).toEqual({ ...defaultPreferences, tourDone: true });
+    expect(store.saved).toEqual({ ...defaultPreferences, lastVisitAt: VISIT });
   });
 
   it("stops retrying after a few conflicts, and keeps the change for later", async () => {
@@ -254,10 +255,10 @@ describe("refresh", () => {
   it("picks up changes from another window", async () => {
     const store = memoryStore(defaultPreferences);
     const [first, second] = [await openWindow(store), await openWindow(store)];
-    first.update(finishTour);
+    first.update(visit);
     await wait();
     await second.refresh();
-    expect(second.getState().preferences.tourDone).toBe(true);
+    expect(second.getState().preferences.lastVisitAt).toBe(VISIT);
   });
 
   it("keeps both the refreshed copy and a change made while it was loading", async () => {
@@ -279,11 +280,11 @@ describe("refresh", () => {
     let answer: (saved: SavedPreferences) => void = () => {};
     store.load = () => new Promise((resolve) => (answer = resolve));
     const refreshing = sync.refresh();
-    sync.update(finishTour);
+    sync.update(visit);
     await wait();
     answer({ preferences: defaultPreferences, revision: "first" });
     await refreshing;
-    expect(sync.getState().preferences.tourDone).toBe(true);
+    expect(sync.getState().preferences.lastVisitAt).toBe(VISIT);
   });
 });
 
@@ -345,9 +346,9 @@ describe("clearAll", () => {
     const store = memoryStore(samplePreferences);
     const sync = await openWindow(store);
     await sync.clearAll();
-    sync.update(finishTour);
+    sync.update(visit);
     await wait();
-    expect(store.saved).toEqual({ ...defaultPreferences, tourDone: true });
+    expect(store.saved).toEqual({ ...defaultPreferences, lastVisitAt: VISIT });
   });
 
   it("rejects and changes nothing when deleting fails", async () => {
