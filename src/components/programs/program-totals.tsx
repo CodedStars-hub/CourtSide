@@ -8,8 +8,8 @@ export function ProgramTotals({ progress }: { progress: ProgramProgress }) {
   const unscored = entries.filter((entry) => entry.status === "counts" && entry.points <= 0).length;
 
   return (
-    <div className="mt-6 rounded-lg bg-sunken p-4">
-      <dl className="flex flex-wrap gap-x-12 gap-y-4">
+    <div className="mt-8">
+      <dl className="flex flex-wrap gap-x-16 gap-y-6">
         <Total name={Math.abs(points) === 1 ? "point" : "points"}>{formatPoints(points)}</Total>
         <Total name={mergedCount === 1 ? "merged pull request" : "merged pull requests"}>
           {mergedCount}
@@ -17,7 +17,7 @@ export function ProgramTotals({ progress }: { progress: ProgramProgress }) {
       </dl>
 
       {program.certificateTarget !== null && certificateRemaining !== null && (
-        <div className="mt-4 max-w-sm">
+        <div className="mt-8 max-w-md">
           <p id={`${program.id}-certificate`} className="text-sm font-medium">
             {certificateRemaining === 0
               ? `Certificate: you have the ${program.certificateTarget} merges you need`
@@ -27,11 +27,11 @@ export function ProgramTotals({ progress }: { progress: ProgramProgress }) {
             aria-labelledby={`${program.id}-certificate`}
             value={Math.min(mergedCount, program.certificateTarget)}
             max={program.certificateTarget}
-            className="mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full border border-line-strong bg-surface [&::-moz-progress-bar]:bg-court [&::-webkit-progress-bar]:bg-surface [&::-webkit-progress-value]:bg-court"
+            className="mt-2.5 block h-1.5 w-full appearance-none overflow-hidden rounded-full bg-line [&::-moz-progress-bar]:bg-court [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-court"
           />
           {unscored > 0 && (
             <p className="mt-2 text-sm">
-              {plural(unscored, "merge")} here {unscored === 1 ? "earns" : "earn"} no points yet, so
+              {plural(unscored, "merge")} here {unscored === 1 ? "earns" : "earn"} no points yet, so{" "}
               {unscored === 1 ? "it" : "they"} may not count towards the certificate until the
               labels are right.
             </p>
@@ -53,8 +53,8 @@ export function ProgramTotals({ progress }: { progress: ProgramProgress }) {
 function Total({ name, children }: { name: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col-reverse">
-      <dt className="text-sm text-muted">{name}</dt>
-      <dd className="font-wide text-4xl">{children}</dd>
+      <dt className="mt-2 text-sm text-muted">{name}</dt>
+      <dd className="font-display text-5xl tabular-nums sm:text-6xl">{children}</dd>
     </div>
   );
 }

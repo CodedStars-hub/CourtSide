@@ -1,7 +1,7 @@
 "use client";
 
 import { plural } from "@/components/impact/plural";
-import { buttonStyles, panelStyles } from "@/components/ui/styles";
+import { buttonStyles, linkStyles } from "@/components/ui/styles";
 import { usePreferences } from "@/lib/storage/use-preferences";
 import type { Program, WorkData } from "@/lib/types";
 import { formatDay } from "@/programs/dates";
@@ -11,22 +11,19 @@ import { phaseText } from "./phase";
 import { ProgramEntries } from "./program-entries";
 import { ProgramTotals } from "./program-totals";
 
-const linkStyles =
-  "inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink sm:min-h-8";
-
 export function ProgramPanel({ program, data }: { program: Program; data: WorkData }) {
   const { preferences, ready, update } = usePreferences();
   const isJoined = preferences.joinedPrograms.includes(program.id);
   const progress = getProgress(program, data.items, preferences.programOverrides, data.fetchedAt);
 
   return (
-    <section aria-labelledby={program.id} className={`p-4 sm:p-6 ${panelStyles}`}>
+    <section aria-labelledby={program.id} className="border-t border-line pt-6">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <h2 id={program.id} className="text-xl font-semibold">
+          <h2 id={program.id} className="font-display text-xl">
             {program.name}
           </h2>
-          <p className="mt-1 font-medium">{phaseText(progress)}</p>
+          <p className="mt-2 text-sm font-medium">{phaseText(progress)}</p>
           <p className="text-sm text-muted">
             Merges from {formatDay(program.startDate)} to {formatDay(program.endDate)} count, both
             days included.
@@ -55,7 +52,7 @@ export function ProgramPanel({ program, data }: { program: Program; data: WorkDa
         </p>
       )}
 
-      <div className="mt-6 border-t border-line pt-5 text-sm">
+      <div className="mt-8 border-t border-line pt-6 text-sm">
         <h3 className="font-semibold">Good to know</h3>
         <ul className="mt-2 max-w-prose list-disc space-y-1.5 pl-5 text-muted">
           {program.levels.length > 0 && (
@@ -74,10 +71,16 @@ export function ProgramPanel({ program, data }: { program: Program; data: WorkDa
           <li>{plural(program.projects.length, "project")} on the list.</li>
         </ul>
         <p className="mt-3 flex flex-wrap items-center gap-x-5 text-muted">
-          <a href={program.url} className={linkStyles}>
+          <a
+            href={program.url}
+            className={`inline-flex min-h-11 items-center sm:min-h-8 ${linkStyles}`}
+          >
             {program.shortName} website
           </a>
-          <a href={program.rulesUrl} className={linkStyles}>
+          <a
+            href={program.rulesUrl}
+            className={`inline-flex min-h-11 items-center sm:min-h-8 ${linkStyles}`}
+          >
             Official rules
           </a>
           <span>Rules last checked on {formatDay(program.rulesCheckedOn)}.</span>
