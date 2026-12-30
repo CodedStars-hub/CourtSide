@@ -4,7 +4,7 @@ import { buttonStyles } from "@/components/ui/styles";
 
 export default function NotFound() {
   return (
-    <main className="mx-auto max-w-xl px-4 py-20">
+    <main className="mx-auto grid min-h-dvh max-w-xl content-center px-5">
       <Message
         title="This page does not exist"
         action={

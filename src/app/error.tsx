@@ -5,7 +5,7 @@ import { buttonStyles } from "@/components/ui/styles";
 
 export default function ErrorPage({ retry }: { error: unknown; retry: () => void }) {
   return (
-    <main className="mx-auto max-w-xl px-4 py-20">
+    <main className="mx-auto grid min-h-dvh max-w-xl content-center px-5">
       <Message
         isAlert
         title="This page could not be shown"

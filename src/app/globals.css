@@ -1,39 +1,33 @@
 @import "tailwindcss";
 
 /*
- * The look: white space and hairlines instead of boxes, near-black for actions, and one
- * bright color, the ball, for "your turn". Grass green appears on the start page and in charts.
+ * The look: true black, with color only where it means something. Each project fills the top
+ * of its cards with its own color, and each stage has one color.
  *
- * Colors come in light/dark pairs. `light-dark()` picks one from `color-scheme`,
- * which follows the system unless the user chose a theme in the profile menu.
- * Text and background pairs meet WCAG AA (4.5:1).
+ * Dark is the default. Colors come in light/dark pairs, and `light-dark()` picks one from
+ * `color-scheme`, which the profile menu can change. Text and background pairs meet WCAG AA.
  */
 :root {
   color-scheme: light dark;
 
-  --page: light-dark(#ffffff, #101112);
-  --surface: light-dark(#ffffff, #18191b);
-  --sunken: light-dark(#f6f6f5, #1b1c1e);
-  --ink: light-dark(#171717, #ededeb);
-  --muted: light-dark(#666664, #a3a3a0);
-  --line: light-dark(#ebebe9, #28292c);
-  --line-strong: light-dark(#cfcfcc, #46484c);
+  --page: light-dark(#ffffff, #000000);
+  --surface: light-dark(#f3f3f2, #151515);
+  --raised: light-dark(#e4e4e2, #242424);
+  --ink: light-dark(#141414, #f5f5f5);
+  --muted: light-dark(#565656, #bdbdbd);
+  --line: light-dark(#e2e2e0, #262626);
+  --line-strong: light-dark(#bdbdba, #3d3d3d);
 
-  /* Main buttons: near-black on light, near-white on dark. */
-  --action: light-dark(#171717, #ededeb);
-  --on-action: light-dark(#ffffff, #101112);
+  --action: light-dark(#141414, #f5f5f5);
+  --on-action: light-dark(#ffffff, #111111);
 
-  /* The court, and the ball that marks your turn. */
-  --court: light-dark(#1f6048, #7cc4a4);
-  --court-floor: #1f5f48;
-  --court-out: #174a38;
-  --ball: #d9ef45;
+  /* One color for each stage. */
+  --turn: light-dark(#b23f16, #ff9d7a);
+  --start: light-dark(#6244b8, #c3b1ff);
+  --waiting: light-dark(#1d62b0, #8cc2ff);
+  --done: light-dark(#1a7348, #7fdba9);
 
-  --reply: light-dark(#2159a3, #96bdf0);
-  --fix: light-dark(#b0372a, #f2a297);
-  --start: light-dark(#1f6b48, #8bcfab);
-  --follow: light-dark(#885600, #e3b768);
-  --look: light-dark(#6547a0, #c0aaec);
+  --ball: #dcf05a;
 }
 
 :root[data-theme="light"] {
@@ -46,23 +40,20 @@
 @theme inline {
   --color-page: var(--page);
   --color-surface: var(--surface);
-  --color-sunken: var(--sunken);
+  --color-raised: var(--raised);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-action: var(--action);
   --color-on-action: var(--on-action);
-  --color-court: var(--court);
-  --color-court-floor: var(--court-floor);
-  --color-court-out: var(--court-out);
+  --color-turn: var(--turn);
+  /* Not "start": Tailwind already uses text-start for alignment. */
+  --color-begin: var(--start);
+  --color-waiting: var(--waiting);
+  --color-done: var(--done);
   --color-ball: var(--ball);
-  --color-reply: var(--reply);
-  --color-fix: var(--fix);
-  --color-start: var(--start);
-  --color-follow: var(--follow);
-  --color-look: var(--look);
-  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-sans: var(--font-onest), system-ui, sans-serif;
 }
 
 body {
@@ -91,17 +82,22 @@ select {
   background-size: 1rem;
 }
 
-/* Titles and large figures. */
-.font-display {
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
+/* Titles and large figures. In a layer, so a page can still tighten its own title. */
+@layer components {
+  .font-display {
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
 }
 
-:focus-visible {
-  outline: 2px solid var(--court);
-  outline-offset: 2px;
-  border-radius: 4px;
+/* In a layer, so a control that shows focus its own way can switch this off. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--waiting);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
 }
 
 button:not(:disabled),

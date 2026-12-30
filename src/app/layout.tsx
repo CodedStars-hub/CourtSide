@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans } from "next/font/google";
+import { Onest } from "next/font/google";
 import { site } from "@/config/site";
 import "./globals.css";
 
-const instrument = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
+const onest = Onest({ variable: "--font-onest", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: `${site.name}: ${site.tagline}`, template: `%s · ${site.name}` },
@@ -11,18 +11,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#101112" },
-  ],
+  themeColor: "#000000",
 };
 
-// Runs before the first paint, so a saved theme never flashes the wrong colors.
-const applySavedTheme = `try{var t=localStorage.getItem("courtside:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+// Dark is the default. This runs before the first paint, so a saved theme never flashes.
+const applySavedTheme = `try{var t=localStorage.getItem("courtside:theme");if(t==="light")document.documentElement.dataset.theme=t;if(t==="system")delete document.documentElement.dataset.theme}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={instrument.variable} suppressHydrationWarning>
+    <html lang="en" data-theme="dark" className={onest.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: applySavedTheme }} />
       </head>
