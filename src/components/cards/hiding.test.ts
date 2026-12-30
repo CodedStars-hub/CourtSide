@@ -53,7 +53,7 @@ describe("hideCard", () => {
     const snoozed = hideCard(defaultPreferences, card, "tomorrow", new Date(NOW));
     const notMine = hideCard(snoozed, card, "not-my-turn", new Date(NOW));
     expect(notMine.snoozes).toEqual({});
-    expect(describeHidden(notMine, card.id)).toMatch(/Not your turn/);
+    expect(describeHidden(notMine, card.id)).toMatch(/Marked as done/);
     expect(bringBack(notMine, card.id)).toEqual(defaultPreferences);
   });
 });

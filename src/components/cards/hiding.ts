@@ -2,7 +2,7 @@ import type { Card, Preferences } from "@/lib/types";
 import { cardUpdatedAt } from "@/lib/rules/lists";
 import { shortDay } from "./time";
 
-/** The ways to put a card away. The card itself comes back by the rules in lib/rules/lists. */
+/** The ways to put a card away. "not-my-turn" is the button "Not my turn". The card itself comes back by the rules in lib/rules/lists. */
 export type HideChoice = "tomorrow" | "next-week" | "until-change" | "not-my-turn";
 
 export const snoozeChoices: { value: HideChoice; label: string }[] = [
@@ -41,7 +41,7 @@ export function bringBack(preferences: Preferences, cardId: string): Preferences
 /** Says when a hidden card comes back. */
 export function describeHidden(preferences: Preferences, cardId: string): string {
   const snooze = preferences.snoozes[cardId];
-  if (!snooze) return "Not your turn. Comes back when there is new activity.";
+  if (!snooze) return "Marked as done. It comes back if something new happens.";
   if ("until" in snooze) return `Snoozed until ${shortDay(snooze.until)}.`;
   return "Snoozed until something changes.";
 }
