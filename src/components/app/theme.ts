@@ -29,6 +29,6 @@ export function useTheme(): Theme {
       return () => listeners.delete(listener);
     },
     read,
-    () => "system",
+    () => "dark",
   );
 }
