@@ -1,26 +1,27 @@
 "use client";
 
-import { WorkGate } from "@/components/impact/work-gate";
+import { useContributions } from "@/components/app/contributions-provider";
+import { WorkLoading, WorkNotices } from "@/components/contributions/work-status";
 import { ProgramPanel } from "@/components/programs/program-panel";
-import { pageTitle } from "@/components/ui/styles";
+import { Page } from "@/components/ui/page";
 import { programs } from "@/programs";
 
 export function ProgramsScreen() {
+  const data = useContributions()?.data;
   return (
-    <>
-      <h1 className={pageTitle}>Programs</h1>
-      <p className="mt-2 mb-8 text-muted sm:mb-10">
-        Join a program to follow your points and spot missing labels.
-      </p>
-      <WorkGate>
-        {(data) => (
-          <div className="space-y-14">
+    <Page title="Programs" intro="Your points, and what is missing.">
+      {data ? (
+        <>
+          <WorkNotices />
+          <div className="space-y-20">
             {programs.map((program) => (
               <ProgramPanel key={program.id} program={program} data={data} />
             ))}
           </div>
-        )}
-      </WorkGate>
-    </>
+        </>
+      ) : (
+        <WorkLoading />
+      )}
+    </Page>
   );
 }
