@@ -1,8 +1,0 @@
-import type { Metadata } from "next";
-import { MyWorkScreen } from "@/components/screens/my-work";
-
-export const metadata: Metadata = { title: "My work" };
-
-export default function Page() {
-  return <MyWorkScreen />;
-}
