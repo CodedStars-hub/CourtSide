@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Pull Request Workflow
+
+Always create a new branch from main, commit changes there (including `Co-authored-by: Harshita Gupta <harshitagupta11062005@gmail.com>`), push the branch to origin, and open a Pull Request using `gh pr create --reviewer harshita11gupta` instead of committing or pushing directly to main.
