@@ -6,6 +6,9 @@ import { plural } from "@/components/impact/plural";
 import { buttonStyles, inputStyles } from "@/components/ui/styles";
 import { usePreferences } from "@/lib/storage/use-preferences";
 
+/** Lighter than the panel it sits on. */
+const field = inputStyles.replace("bg-surface", "bg-raised");
+
 export function FollowUpSettings() {
   const { data, isLoading } = useWork();
   const { preferences, ready, update } = usePreferences();
@@ -42,21 +45,15 @@ export function FollowUpSettings() {
 
   return (
     <>
-      <p className="max-w-prose text-muted">
-        We suggest a reminder once a project has been quiet for longer than it usually takes to
-        answer, between 3 and 21 days. If we can&apos;t tell, we wait 7 days. You can choose your
-        own time for a project.
-      </p>
-
       {repos.length > 0 ? (
-        <form onSubmit={save} className="mt-4 flex flex-wrap items-end gap-3">
-          <label className="min-w-0 flex-[1_1_14rem] text-sm font-medium">
+        <form onSubmit={save} className="flex flex-wrap items-end gap-3">
+          <label className="min-w-0 flex-[1_1_15rem] text-[0.9375rem] font-medium">
             Project
             <select
               required
               value={repo}
               onChange={(event) => setRepo(event.target.value)}
-              className={`mt-1.5 ${inputStyles}`}
+              className={`mt-2 ${field}`}
             >
               <option value="">Choose a project</option>
               {repos.map(([key, name]) => (
@@ -66,7 +63,7 @@ export function FollowUpSettings() {
               ))}
             </select>
           </label>
-          <label className="w-28 text-sm font-medium">
+          <label className="w-32 text-[0.9375rem] font-medium">
             Days to wait
             <input
               type="number"
@@ -77,29 +74,34 @@ export function FollowUpSettings() {
               step={1}
               value={days}
               onChange={(event) => setDays(event.target.value)}
-              className={`mt-1.5 ${inputStyles}`}
+              className={`mt-2 ${field}`}
             />
           </label>
-          <button type="submit" className={buttonStyles.secondary} disabled={!ready}>
+          <button type="submit" className={`min-h-12! ${buttonStyles.secondary}`} disabled={!ready}>
             Save
           </button>
         </form>
       ) : (
-        <p className="mt-3 text-sm text-muted">{noProjectsText(isLoading, data !== null)}</p>
+        <p className="text-muted">{noProjectsText(isLoading, data !== null)}</p>
       )}
       {usualDays !== undefined && (
-        <p className="mt-2 text-sm text-muted">
+        <p className="mt-3 text-muted">
           Without your choice, we wait {plural(usualDays, "day")} here.
         </p>
       )}
-      <p ref={list} tabIndex={-1} role="status" className="mt-2 text-sm wrap-anywhere">
+      <p
+        ref={list}
+        tabIndex={-1}
+        role="status"
+        className={`outline-none wrap-anywhere ${message ? "mt-3" : ""}`}
+      >
         {message}
       </p>
 
       {chosen.length > 0 && (
-        <ul aria-label="Your own times" className="mt-1 divide-y divide-line">
+        <ul aria-label="Your own times" className="mt-3 divide-y divide-line">
           {chosen.map(([key, value]) => (
-            <li key={key} className="flex items-center justify-between gap-4 py-1.5 text-sm">
+            <li key={key} className="flex items-center justify-between gap-4 py-2">
               <span className="min-w-0 wrap-anywhere">
                 {names.get(key) ?? key}: <strong>{plural(value, "day")}</strong>
               </span>

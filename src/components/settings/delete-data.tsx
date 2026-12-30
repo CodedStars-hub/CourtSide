@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { buttonStyles } from "@/components/ui/styles";
 import { usePreferences } from "@/lib/storage/use-preferences";
+import { clearSavedWork } from "@/lib/sync";
 
 type Step = "idle" | "deleting" | "done" | "failed";
 
@@ -16,6 +17,7 @@ export function DeleteData({ isDemo }: { isDemo: boolean }) {
     setStep("deleting");
     try {
       await clearAll();
+      if (!isDemo) await clearSavedWork();
       setStep("done");
       dialog.current?.close();
     } catch {
@@ -27,7 +29,7 @@ export function DeleteData({ isDemo }: { isDemo: boolean }) {
     <>
       <button
         type="button"
-        className={`mt-4 ${buttonStyles.secondary}`}
+        className={buttonStyles.secondary}
         onClick={() => {
           setStep("idle");
           dialog.current?.showModal();
@@ -35,7 +37,7 @@ export function DeleteData({ isDemo }: { isDemo: boolean }) {
       >
         Delete my {what}
       </button>
-      <p role="status" className="mt-2 text-sm">
+      <p role="status" className={step === "done" ? "mt-3" : undefined}>
         {step === "done" && successText(isDemo)}
       </p>
 
@@ -43,25 +45,25 @@ export function DeleteData({ isDemo }: { isDemo: boolean }) {
         ref={dialog}
         aria-labelledby="delete-title"
         aria-describedby="delete-text"
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-black/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[1.75rem] bg-raised p-7 text-ink shadow-2xl backdrop:bg-black/75"
       >
-        <h2 id="delete-title" className="font-display text-lg">
+        <h2 id="delete-title" className="font-display text-2xl">
           Delete your {what}?
         </h2>
         <p id="delete-text" className="mt-2 text-muted">
           {isDemo
-            ? "This puts the demo back to how it started. If you use the real app too, nothing changes there."
-            : "This removes your programs, saved views, hidden cards and follow-up times. Nothing changes on GitHub. You can't undo this."}
+            ? "This puts the demo back to how it started. It does not touch the real app."
+            : "This removes your choices and the copy of your work in this browser. You can't undo it. Nothing changes on GitHub, and your work is read again while you stay signed in."}
         </p>
         {step === "failed" && (
-          <p role="alert" className="mt-3 text-sm font-medium text-fix">
+          <p role="alert" className="mt-4 font-medium text-turn">
             We couldn&apos;t delete your data. Please try again.
           </p>
         )}
-        <div className="mt-5 flex flex-wrap justify-end gap-3">
+        <div className="mt-7 flex flex-wrap justify-end gap-x-6 gap-y-3">
           <button
             type="button"
-            className={buttonStyles.secondary}
+            className={buttonStyles.quiet}
             onClick={() => dialog.current?.close()}
           >
             Keep it
@@ -83,5 +85,5 @@ export function DeleteData({ isDemo }: { isDemo: boolean }) {
 function successText(isDemo: boolean): string {
   return isDemo
     ? "Done. The demo is back to how it started."
-    : "Done. Everything you saved in this app is deleted.";
+    : "Done. Everything you saved is deleted.";
 }
