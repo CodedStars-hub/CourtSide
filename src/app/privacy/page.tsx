@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/app/app-shell";
+import { pageTitle, sectionTitle } from "@/components/ui/styles";
 import { site } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -10,17 +11,17 @@ export const metadata: Metadata = {
 
 const linkStyles = "font-medium text-ink underline underline-offset-4";
 
-/** Keep this true: check it when changing sign-in, the GitHub cache or storage. */
+/** Keep this true: check it when changing sign-in, the sync with GitHub or storage. */
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-2xl px-4 pb-16">
-      <header className="flex h-16 items-center">
+    <div className="mx-auto max-w-2xl px-5 pb-20">
+      <header className="flex h-20 items-center">
         <Link href="/" aria-label={`${site.name} home`}>
           <Logo />
         </Link>
       </header>
       <main className="pt-6">
-        <h1 className="font-display text-4xl">Privacy</h1>
+        <h1 className={pageTitle}>Privacy</h1>
         <p className="mt-3 text-lg text-muted">
           {site.name} reads public information from GitHub to show what needs you. It never posts or
           changes anything there.
@@ -47,25 +48,28 @@ export default function PrivacyPage() {
 
         <Section title="Your work from GitHub">
           <p>
-            Your pull requests and issues are kept in the server&apos;s memory, so pages load
-            quickly. They are not written to a database.
+            Your pull requests and issues are saved in this browser, so the app opens at once. They
+            pass through our server on the way from GitHub, but it keeps no copy.
           </p>
           <p>
-            This copy counts as fresh for two minutes. After that, your next visit loads a new one.
-            If GitHub does not answer, we show the old copy, but never one more than 30 minutes old.
+            Signing out removes the saved copy from this browser. So does signing in with another
+            account. Until then it stays, also when you close the app.
           </p>
           <p>
-            The app may run on several servers. Signing out deletes the copy on the server that
-            handles it. Any other copy is deleted once it is 30 minutes old, when that server next
-            runs, or when it stops.
+            For about a day, the server remembers how fast each project usually answers. That is
+            about the project, not about you.
+          </p>
+          <p>
+            Project pictures load straight from GitHub, so GitHub can see that your browser asked
+            for them.
           </p>
         </Section>
 
         <Section title="What it saves">
           <p>
             Only your choices in the app: programs you joined, pull requests you added or removed,
-            hidden cards, saved views, follow-up times, how many reminders you copied, when you last
-            visited, and whether you saw the tour.
+            work you put away, reminder times, how many reminders you copied, and when you last
+            visited.
           </p>
           <p>
             They stay in your browser. If the people running this copy of the app have set up a
@@ -90,10 +94,10 @@ export default function PrivacyPage() {
                 Settings
               </Link>{" "}
               while signed in and choose <strong className="text-ink">Delete my data</strong>. This
-              removes your saved choices. If they were saved in your browser, do this in each
-              browser you used.
+              removes your saved choices and the work saved in this browser. Do this in each browser
+              you used. While you stay signed in, the app reads your work from GitHub again.
             </li>
-            <li>Sign out. This removes the cookie and the copy on the server that handles it.</li>
+            <li>Sign out. This removes the cookie and the work saved in this browser.</li>
             <li>
               To take back the app&apos;s access, open{" "}
               <a href="https://github.com/settings/applications" className={linkStyles}>
@@ -120,8 +124,8 @@ export default function PrivacyPage() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-8">
-      <h2 className="text-xl font-semibold">{title}</h2>
+    <section className="mt-11">
+      <h2 className={sectionTitle}>{title}</h2>
       <div className="mt-2 space-y-3 text-muted">{children}</div>
     </section>
   );
