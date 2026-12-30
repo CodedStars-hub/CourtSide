@@ -9,7 +9,7 @@ import { FilterBar, useFilters } from "@/components/filters";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { LabelBadge } from "@/components/ui/label-badge";
 import { Message } from "@/components/ui/message";
-import { buttonStyles, panelStyles } from "@/components/ui/styles";
+import { buttonStyles, linkStyles, listStyles, pageTitle } from "@/components/ui/styles";
 import { applyFilters, emptyFilters, getChips, roleNames } from "@/lib/filters";
 import type { Card, FilterState, WorkData, WorkResponse } from "@/lib/types";
 
@@ -21,9 +21,9 @@ export function MyWorkScreen() {
   const { data, failure, isLoading, refresh, isDemo } = useWork();
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <div className="flex min-h-11 items-center justify-between gap-3">
-        <h1 className="font-wide text-2xl">My work</h1>
+        <h1 className={pageTitle}>My work</h1>
         {data && !isDemo && (
           <button
             type="button"
@@ -93,11 +93,7 @@ function WorkList({ data }: { data: WorkData }) {
           onChange={setFilters}
         />
       ) : (
-        <ul
-          ref={list}
-          aria-label="Pull requests and issues"
-          className={`divide-y divide-line ${panelStyles}`}
-        >
+        <ul ref={list} aria-label="Pull requests and issues" className={listStyles}>
           {visible.map((card) => (
             <WorkRow key={card.id} card={card} now={now} />
           ))}
@@ -124,21 +120,21 @@ function openFirst(cards: Card[]): Card[] {
 function WorkRow({ card, now }: { card: Card; now: string }) {
   const { main, related, verdict } = card;
   const { state, label, nextActor, isChecking } = verdict;
-  const next = state === "your-turn" ? "you" : nextActor;
+  const next = state === "your-turn" ? null : nextActor;
   const roles = main.myRoles.map((role) => roleNames[role]).join(", ");
 
   return (
-    <li className="grid gap-x-4 gap-y-1.5 px-4 py-3 sm:grid-cols-[7.5rem_1fr]">
-      <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-start">
-        <TurnState card={card} />
+    <li className="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto]">
+      <div className="flex flex-wrap items-center gap-x-4 sm:flex-col sm:items-start sm:pt-0.5">
         {label && <LabelBadge label={label} />}
+        <TurnState card={card} />
       </div>
       <div className="min-w-0">
         <a
           href={main.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-block py-0.5 font-semibold wrap-anywhere underline-offset-4 hover:underline"
+          className="inline-block font-medium wrap-anywhere underline-offset-4 hover:underline"
         >
           {main.title}
           <span className="sr-only"> (opens GitHub in a new tab)</span>
@@ -150,27 +146,22 @@ function WorkRow({ card, now }: { card: Card; now: string }) {
         {related.map((item) => (
           <p key={item.id} className="text-sm wrap-anywhere text-muted">
             With {item.pr ? "pull request" : "issue"}{" "}
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-4 hover:text-ink"
-            >
+            <a href={item.url} target="_blank" rel="noopener noreferrer" className={linkStyles}>
               #{item.number} {item.title}
               <span className="sr-only"> (opens GitHub in a new tab)</span>
             </a>
           </p>
         ))}
-        <p className="text-sm text-muted">
-          {isChecking && "Checking… · "}
-          {next && (
-            <>
-              Next: <span className="font-medium text-ink">{next}</span> ·{" "}
-            </>
-          )}
-          Updated {timeAgo(main.updatedAt, now)}
-        </p>
+        {(isChecking || next) && (
+          <p className="text-sm text-muted">
+            {isChecking && "Checking… "}
+            {next && `Next: ${next}`}
+          </p>
+        )}
       </div>
+      <p className="text-[0.8125rem] text-muted sm:pt-0.5">
+        Updated {timeAgo(main.updatedAt, now)}
+      </p>
     </li>
   );
 }
@@ -178,20 +169,20 @@ function WorkRow({ card, now }: { card: Card; now: string }) {
 function TurnState({ card }: { card: Card }) {
   const { icon, words, className } = describeState(card);
   return (
-    <span className={`inline-flex items-center gap-1.5 text-sm font-semibold ${className}`}>
-      <Icon name={icon} />
+    <span className={`inline-flex items-center gap-2 text-sm ${className}`}>
+      {icon && <Icon name={icon} />}
       {words}
     </span>
   );
 }
 
 function describeState({ main, verdict }: Card): {
-  icon: IconName;
+  icon: IconName | null;
   words: string;
   className: string;
 } {
   if (verdict.state === "your-turn") {
-    return { icon: "court", words: "Your turn", className: "text-court" };
+    return { icon: null, words: "Your turn", className: "text-muted" };
   }
   // Nobody has to act, such as an issue you were just assigned.
   if (verdict.state === "their-turn" && verdict.nextActor === null) {
@@ -201,7 +192,7 @@ function describeState({ main, verdict }: Card): {
     return { icon: "clock", words: "Their turn", className: "text-muted" };
   }
   return main.state === "merged"
-    ? { icon: "merge", words: "Merged", className: "text-look" }
+    ? { icon: "merge", words: "Merged", className: "text-court" }
     : { icon: "check", words: "Closed", className: "text-muted" };
 }
 
@@ -251,7 +242,7 @@ function OldDataNotice({ failure }: { failure: Failure }) {
         {failure.error === "signed-out" && (
           <>
             {" "}
-            <a href="/api/auth/login" className="font-semibold underline">
+            <a href="/api/auth/login" className="font-medium underline">
               Sign in again
             </a>
           </>
@@ -263,11 +254,8 @@ function OldDataNotice({ failure }: { failure: Failure }) {
 
 function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      role="status"
-      className="flex gap-2 rounded-lg bg-follow-soft px-4 py-3 text-sm text-follow"
-    >
-      <Icon name="warning" className="mt-0.5 size-4" />
+    <div role="status" className="flex gap-3 rounded-lg bg-sunken px-4 py-3 text-sm">
+      <Icon name="warning" className="mt-0.5 size-4 text-follow" />
       <div className="min-w-0">{children}</div>
     </div>
   );
@@ -311,9 +299,9 @@ function Loading() {
       <p role="status" className="text-muted">
         Getting your pull requests and issues from GitHub…
       </p>
-      <div aria-hidden="true" className={`mt-4 divide-y divide-line ${panelStyles}`}>
+      <div aria-hidden="true" className={`mt-4 ${listStyles}`}>
         {[1, 2, 3, 4].map((row) => (
-          <div key={row} className="flex animate-pulse flex-col gap-2 px-4 py-4">
+          <div key={row} className="flex animate-pulse flex-col gap-2 py-4">
             <div className="h-4 w-3/4 rounded bg-sunken" />
             <div className="h-4 w-1/2 rounded bg-sunken" />
           </div>
