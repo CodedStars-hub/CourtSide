@@ -61,7 +61,11 @@ export function rawListItem(
     updatedAt: "2027-01-10T00:00:00Z",
     closedAt: null,
     author: user(ME),
-    repository: { nameWithOwner: REPO, url: `https://github.com/${REPO}` },
+    repository: {
+      nameWithOwner: REPO,
+      url: `https://github.com/${REPO}`,
+      owner: { avatarUrl: `https://avatars.example/${REPO}` },
+    },
     labels: nodes(),
     assignees: nodes(),
     closedEvents: nodes(),
