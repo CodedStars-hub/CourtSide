@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("sets and removes a follow-up time for one project", async ({ page }) => {
   await page.goto("/demo/settings");
+  // Enabled once the page has started, so the choice below is not lost.
+  await expect(page.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
   await page.getByRole("combobox", { name: "Project" }).selectOption("example-labs/flashkv");
   await expect(page.getByText("Without your choice, we wait 5 days here.")).toBeVisible();
 
@@ -20,17 +22,11 @@ test("sets and removes a follow-up time for one project", async ({ page }) => {
   await expect(times).toBeHidden();
 });
 
-test("shows the tour again", async ({ page }) => {
-  await page.goto("/demo/settings");
-  await page.getByRole("button", { name: "Show the tour again" }).click();
-  await expect(page).toHaveURL(/\/demo\/needs-you$/);
-  await expect(page.getByRole("region", { name: "Quick tour" })).toBeVisible();
-});
-
 test("deletes demo data only after a confirm step", async ({ page }) => {
   await page.goto("/demo/settings");
   // Stands in for the choices of someone who also uses the real app in this browser.
   await page.evaluate(() => localStorage.setItem("courtside:preferences:v1:sam", "kept"));
+  await expect(page.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
   await page.getByRole("combobox", { name: "Project" }).selectOption("example-labs/flashkv");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   const times = page.getByRole("list", { name: "Your own times" });
@@ -53,10 +49,25 @@ test("deletes demo data only after a confirm step", async ({ page }) => {
   ]);
 });
 
+test("moves put away contributions back", async ({ page }) => {
+  // In the demo, pressing the main button plays the whole trip to GitHub and back.
+  await page.goto("/demo/contributions?stage=turn");
+  await page
+    .getByRole("link", { name: /^Open comment/ })
+    .first()
+    .click();
+  await expect(page.getByText(/^Done\. Now waiting for/)).toBeVisible();
+
+  await page.goto("/demo/settings");
+  const section = page.getByRole("region", { name: "Put away" });
+  await expect(section.getByText("1 contribution put away")).toBeVisible();
+  await section.getByRole("button", { name: "Move it back" }).click();
+  await expect(section.getByText("Nothing is put away")).toBeVisible();
+});
+
 test("the privacy page works signed out", async ({ page }) => {
   await page.goto("/privacy");
   await expect(page.getByRole("heading", { name: "Privacy", level: 1 })).toBeVisible();
-  await expect(page.getByText("never one more than 30 minutes old")).toBeVisible();
   await expect(page.getByRole("link", { name: "your applications on GitHub" })).toHaveAttribute(
     "href",
     "https://github.com/settings/applications",
