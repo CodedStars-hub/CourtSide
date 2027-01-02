@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { colorNames } from "@/config/project-colors";
 import type { Preferences } from "@/lib/types";
 
 /** These grow with use, so prune.ts drops the oldest entries instead of failing. */
@@ -33,6 +34,14 @@ const snoozes = record(itemId, snooze, MAX_ENTRIES.snoozes);
 const notMyTurn = record(itemId, isoDate, MAX_ENTRIES.notMyTurn);
 const followUpDays = record(itemId, z.int().min(1).max(365), 500);
 const followUpsSent = record(itemId, z.int().min(0).max(1000), MAX_ENTRIES.followUpsSent);
+const kind = z.enum(["open-source", "personal"]);
+const projects = record(
+  itemId,
+  // A color that is no longer offered goes back to automatic.
+  z.object({ color: z.enum(colorNames).optional().catch(undefined), kind: kind.optional() }),
+  500,
+);
+const projectScope = z.enum(["open-source", "personal", "all"]);
 const lastVisitAt = isoDate.nullable();
 
 /** Strict: used by the API, which refuses anything that does not fit. */
@@ -43,6 +52,9 @@ export const preferencesSchema = z.object({
   notMyTurn,
   followUpDays,
   followUpsSent,
+  // A tab opened before these existed does not send them.
+  projects: projects.default({}),
+  projectScope: projectScope.default("all"),
   lastVisitAt,
 });
 
@@ -54,6 +66,8 @@ const forgivingSchema = z.object({
   notMyTurn: notMyTurn.catch(() => ({})),
   followUpDays: followUpDays.catch(() => ({})),
   followUpsSent: followUpsSent.catch(() => ({})),
+  projects: projects.catch(() => ({})),
+  projectScope: projectScope.catch("all"),
   lastVisitAt: lastVisitAt.catch(null),
 });
 

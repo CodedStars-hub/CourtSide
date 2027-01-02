@@ -1,3 +1,4 @@
+import type { ProjectChoice, ProjectScope } from "@/lib/types";
 import { bigint, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
@@ -28,6 +29,9 @@ export const settings = pgTable("settings", {
   lastVisitAt: text("last_visit_at"),
   /** Repo in lower case -> days to wait before following up. */
   followUpDays: jsonb("follow_up_days").$type<Record<string, number>>().notNull(),
+  /** Repo in lower case -> its color, and if it counts as open source. */
+  projects: jsonb().$type<Record<string, ProjectChoice>>().notNull().default({}),
+  projectScope: text("project_scope").$type<ProjectScope>().notNull().default("all"),
 });
 
 /** Exactly one of `until` and `untilChangeSince` is set. */
@@ -42,7 +46,7 @@ export const snoozes = pgTable(
   (table) => [primaryKey({ columns: [table.userId, table.cardId] })],
 );
 
-/** "Not my turn". */
+/** "No action needed from me". */
 export const corrections = pgTable(
   "corrections",
   {

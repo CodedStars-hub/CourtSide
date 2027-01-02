@@ -49,6 +49,8 @@ export async function loadPreferences(
         notMyTurn: Object.fromEntries(correctionRows.map((row) => [row.cardId, row.itemUpdatedAt])),
         followUpDays: setting.followUpDays,
         followUpsSent: Object.fromEntries(followUpRows.map((row) => [row.itemId, row.sentCount])),
+        projects: setting.projects,
+        projectScope: setting.projectScope,
         lastVisitAt: setting.lastVisitAt,
       });
       return { preferences, revision: user.revision };
@@ -80,6 +82,8 @@ export async function savePreferences(
     const newSettings = {
       lastVisitAt: preferences.lastVisitAt,
       followUpDays: preferences.followUpDays,
+      projects: preferences.projects,
+      projectScope: preferences.projectScope,
     };
     await tx
       .insert(settings)
