@@ -22,12 +22,15 @@
   --on-action: light-dark(#ffffff, #111111);
 
   /* One color for each stage. */
-  --turn: light-dark(#b23f16, #ff9d7a);
-  --start: light-dark(#6244b8, #c3b1ff);
-  --waiting: light-dark(#1d62b0, #8cc2ff);
-  --done: light-dark(#1a7348, #7fdba9);
+  --turn: light-dark(#96492b, #ffb59e);
+  --start: light-dark(#61509a, #d0c2ff);
+  --waiting: light-dark(#3a6590, #a9d2ff);
+  --done: light-dark(#3a6b50, #a8e6c3);
 
-  --ball: #dcf05a;
+  --ball: #e4f09a;
+
+  /* Text on a project's pastel color. The same in both themes. */
+  --on-project: #1c1b20;
 }
 
 :root[data-theme="light"] {
@@ -53,6 +56,7 @@
   --color-waiting: var(--waiting);
   --color-done: var(--done);
   --color-ball: var(--ball);
+  --color-on-project: var(--on-project);
   --font-sans: var(--font-onest), system-ui, sans-serif;
 }
 

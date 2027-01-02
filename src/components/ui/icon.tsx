@@ -14,6 +14,7 @@ const paths = {
   home: "M3 9.5 10 3l7 6.5V17h-4.5v-5h-5v5H3z",
   cards: "M3.5 3H9v14H3.500zM11.500 3H17v14h-5.500z",
   back: "m12 4-6 6 6 6",
+  filter: "M3 5h14M6 10h8M8.5 15h3",
   chart: "M4 16v-5M10 16V4M16 16V8",
   flag: "M5 17V3M5 4h10l-2 3.5L15 11H5",
   warning: "M10 3 2.5 16.5h15zM10 8v4M10 14.2v.1",
