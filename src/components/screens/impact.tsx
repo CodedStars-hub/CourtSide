@@ -2,16 +2,25 @@
 
 import Link from "next/link";
 import { useContributions } from "@/components/app/contributions-provider";
+import { ScopeSwitch } from "@/components/app/scope-switch";
 import { useWork } from "@/components/app/work-provider";
 import { WorkLoading, WorkNotices } from "@/components/contributions/work-status";
 import { CopySummary } from "@/components/impact/copy-summary";
 import { MonthChart } from "@/components/impact/month-chart";
+import { plural } from "@/components/impact/plural";
 import { ProjectGrid } from "@/components/impact/project-grid";
 import { impactSummary } from "@/components/impact/summary";
 import { Message } from "@/components/ui/message";
 import { Page } from "@/components/ui/page";
 import { buttonStyles, sectionTitle } from "@/components/ui/styles";
 import { getImpact } from "@/lib/impact";
+import type { ProjectScope } from "@/lib/types";
+
+const intros: Record<ProjectScope, string> = {
+  "open-source": "Pull requests that open source projects merged.",
+  personal: "Pull requests in your own repos and in projects where you are a collaborator.",
+  all: "Every pull request of yours that was merged. Open source is counted apart.",
+};
 
 /** Proof of finished work: how much was merged, when, and where. */
 export function ImpactScreen() {
@@ -19,22 +28,25 @@ export function ImpactScreen() {
   const { basePath } = useWork();
   if (!state) {
     return (
-      <Page title="Impact">
+      <Page title="Merged PRs">
         <WorkLoading />
       </Page>
     );
   }
 
-  const { data, now } = state;
-  const impact = getImpact(data.items);
-  const { total, projects, byMonth, own } = impact;
+  const { data, items, now, scope, kindOf } = state;
+  const { total, projects, byMonth } = getImpact(items);
+  const openSource = getImpact(data.items.filter(({ repo }) => kindOf(repo) === "open-source"));
+  const mine = getImpact(data.items.filter(({ repo }) => kindOf(repo) === "personal"));
+  const notCounted = openSource.total + mine.total - total;
+  const summary = impactSummary(
+    openSource,
+    data.me.login,
+    mine.projects.map(({ repo }) => repo.fullName),
+  );
 
   return (
-    <Page
-      title="Impact"
-      intro="Your work that other people merged."
-      aside={total > 0 && <CopySummary text={impactSummary(impact, data.me.login)} />}
-    >
+    <Page title="Merged PRs" intro={intros[scope]} aside={<ScopeSwitch />}>
       <WorkNotices />
       {total === 0 ? (
         <Message
@@ -51,26 +63,48 @@ export function ImpactScreen() {
         <>
           <div className="grid items-end gap-x-24 gap-y-14 xl:grid-cols-[auto_minmax(0,1fr)]">
             <dl className="flex flex-wrap gap-x-14 gap-y-8 xl:flex-col">
-              <Total name={total === 1 ? "merged pull request" : "merged pull requests"}>
-                {total}
-              </Total>
-              <Total name={projects.length === 1 ? "project" : "projects"}>{projects.length}</Total>
+              {scope === "all" ? (
+                <>
+                  <Total name="merged in open source">{openSource.total}</Total>
+                  <Total name="merged in my projects">{mine.total}</Total>
+                </>
+              ) : (
+                <>
+                  <Total name={total === 1 ? "merged pull request" : "merged pull requests"}>
+                    {total}
+                  </Total>
+                  <Total name={projects.length === 1 ? "project" : "projects"}>
+                    {projects.length}
+                  </Total>
+                </>
+              )}
             </dl>
             <MonthChart byMonth={byMonth} now={now} />
           </div>
-          <Section id="projects" title="By project">
-            <ProjectGrid projects={projects} />
-          </Section>
+          {/* The summary is proof for others, so it is only for open source. */}
+          {scope !== "personal" && openSource.total > 0 && (
+            <div className="mt-9">
+              <CopySummary text={summary} />
+            </div>
+          )}
+          {scope !== "personal" && openSource.total > 0 && (
+            <Section id="open-source" title="Open source">
+              <ProjectGrid projects={openSource.projects} />
+            </Section>
+          )}
+          {scope !== "open-source" && mine.total > 0 && (
+            <Section id="my-projects" title="My projects">
+              <ProjectGrid projects={mine.projects} />
+            </Section>
+          )}
         </>
       )}
-      {own.total > 0 && (
-        <Section
-          id="own"
-          title="Your own projects"
-          intro="You can merge these yourself, so they are not in the total."
-        >
-          <ProjectGrid projects={own.projects} />
-        </Section>
+      {notCounted > 0 && (
+        <p className="mt-10 text-muted">
+          {plural(notCounted, "merged PR")} in{" "}
+          {scope === "personal" ? "open source projects" : "your own projects"}{" "}
+          {notCounted === 1 ? "is" : "are"} not counted here.
+        </p>
       )}
     </Page>
   );
@@ -90,12 +124,10 @@ function Total({ name, children }: { name: string; children: number }) {
 function Section({
   id,
   title,
-  intro,
   children,
 }: {
   id: string;
   title: string;
-  intro?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -103,7 +135,6 @@ function Section({
       <h2 id={id} className={sectionTitle}>
         {title}
       </h2>
-      {intro && <p className="mt-1.5 text-muted">{intro}</p>}
       <div className="mt-5.5">{children}</div>
     </section>
   );

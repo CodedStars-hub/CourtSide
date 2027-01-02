@@ -39,12 +39,12 @@ describe("impactSummary", () => {
     );
   });
 
-  it("leaves out my own projects", () => {
-    const [first, projects] = summaryOf(
-      ["acme/app", "2027-01-05T00:00:00Z"],
-      [`${ME}/notes`, "2025-01-05T00:00:00Z"],
+  it("tells GitHub to leave out the personal projects", () => {
+    const impact = getImpact([makePr({ state: "merged", mergedAt: "2027-01-05T00:00:00Z" })]);
+    const text = impactSummary(impact, ME, [`${ME}/notes`, "sam/hackathon"]);
+    const link = new URL(text.split("See them on GitHub: ")[1]);
+    expect(link.searchParams.get("q")).toBe(
+      `is:pr is:merged author:${ME} -user:${ME} -repo:sam/hackathon`,
     );
-    expect(first).toContain("1 pull request merged in 1 project, January 2027");
-    expect(projects).not.toContain("notes");
   });
 });

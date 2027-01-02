@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useProjectColor } from "@/components/app/project-colors";
 import { useWork } from "@/components/app/work-provider";
 import { ProjectTile } from "@/components/contributions/project-tile";
 import { buttonStyles } from "@/components/ui/styles";
 import type { ProjectCount } from "@/lib/impact";
-import { projectColor } from "@/lib/stages/project-color";
 
 const PAGE_SIZE = 12;
 
 /** Each project as a block in its own color, like the top of a contribution card. */
 export function ProjectGrid({ projects }: { projects: ProjectCount[] }) {
   const { basePath } = useWork();
+  const colorOf = useProjectColor();
   const [limit, setLimit] = useState(PAGE_SIZE);
   const left = projects.length - limit;
   return (
@@ -21,9 +22,9 @@ export function ProjectGrid({ projects }: { projects: ProjectCount[] }) {
         {projects.slice(0, limit).map(({ repo, count }) => (
           <li key={repo.fullName}>
             <Link
-              href={`${basePath}/contributions?${new URLSearchParams({ stage: "done", project: repo.fullName })}`}
-              className="group flex h-full justify-between gap-x-4 rounded-[1.75rem] p-5 text-white max-sm:items-center sm:flex-col sm:gap-y-9 sm:p-6"
-              style={{ background: projectColor(repo.fullName) }}
+              href={`${basePath}/contributions?${new URLSearchParams({ tab: "merged", project: repo.fullName })}`}
+              className="group flex h-full justify-between gap-x-4 rounded-[1.75rem] p-5 text-on-project max-sm:items-center sm:flex-col sm:gap-y-9 sm:p-6"
+              style={{ background: colorOf(repo.fullName) }}
             >
               <span className="flex min-w-0 items-center gap-3.5">
                 <ProjectTile repo={repo} isOnColor />
