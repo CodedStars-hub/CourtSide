@@ -5,7 +5,9 @@ const card = (page: Page, title: string) =>
 
 async function open(page: Page) {
   await page.goto("/demo/home");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Five contributions need you");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Six contributions need your action",
+  );
 }
 
 test("says how many need me, and each card says what to do", async ({ page }) => {
@@ -13,7 +15,7 @@ test("says how many need me, and each card says what to do", async ({ page }) =>
   const reply = card(page, "Handle empty input");
   await expect(reply).toContainText("flashkv");
   await expect(reply).toContainText("Waiting 2 days");
-  await expect(reply).toContainText("Your turn");
+  await expect(reply).toContainText("Needs your action");
   await expect(reply).toContainText("Reply to maya");
   await expect(reply.getByRole("list", { name: "Progress" })).toContainText("Review");
   const link = reply.getByRole("link", { name: /Open comment/ });
@@ -34,18 +36,21 @@ test("coming back from GitHub, the card answers and moves on", async ({ page }) 
     .click();
   await expect(page.getByText("Done. Now waiting for maya.")).toBeVisible();
   // It gives its answer for a few seconds, then leaves.
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Four contributions need you", {
-    timeout: 6000,
-  });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Five contributions need your action",
+    {
+      timeout: 6000,
+    },
+  );
   await expect(card(page, "Handle empty input")).toHaveCount(0);
 });
 
-test("doing everything ends in All clear", async ({ page }) => {
+test("doing everything ends with nothing left", async ({ page }) => {
   await open(page);
-  for (const left of ["Four", "Three", "Two", "One", "All clear"]) {
+  for (const left of ["Five", "Four", "Three", "Two", "One", "Nothing needs your action"]) {
     await page
       .getByRole("article")
-      .filter({ hasText: "Your turn" })
+      .filter({ hasText: "Needs your action" })
       .first()
       .getByRole("link", { name: /^Open .*new tab/ })
       .click();
@@ -53,11 +58,26 @@ test("doing everything ends in All clear", async ({ page }) => {
   }
 });
 
-test("the totals lead to the matching stage", async ({ page }) => {
+test("the totals lead to the tab with the same number", async ({ page }) => {
   await open(page);
-  await page.getByRole("link", { name: /^9 ?Waiting/ }).click();
-  await expect(page).toHaveURL(/contributions\?stage=waiting/);
-  await expect(page.getByRole("article")).toHaveCount(9);
+  const total = page
+    .getByRole("region", { name: "All your work" })
+    .getByRole("link", { name: /Open PRs/ });
+  const count = Number((await total.innerText()).match(/\d+/)![0]);
+  await total.click();
+  await expect(page).toHaveURL(/contributions\?tab=open/);
+  await expect(page.getByRole("article")).toHaveCount(count);
+});
+
+test("shows recent merges by project, and what others did", async ({ page }) => {
+  await open(page);
+  const merged = page.getByRole("region", { name: "Open source PRs merged in the last 30 days" });
+  await expect(merged).toContainText("1 more than the 30 days before");
+  await expect(merged.getByRole("listitem")).toHaveCount(2);
+  const changed = page.getByRole("region", { name: "Recent updates" });
+  await expect(changed).toContainText("Approved by ines");
+  await changed.getByRole("link", { name: /Add a second toolbar/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Add a second toolbar");
 });
 
 test("search opens from any screen by keyboard", async ({ page, isMobile }) => {
@@ -91,7 +111,7 @@ test("no page scrolls sideways on a 360px screen", async ({ page }) => {
     "/privacy",
     "/demo/home",
     "/demo/contributions",
-    "/demo/contributions?stage=done",
+    "/demo/contributions?tab=merged",
     "/demo/contributions/example-tools/logpretty/31",
     "/demo/impact",
     "/demo/programs",
