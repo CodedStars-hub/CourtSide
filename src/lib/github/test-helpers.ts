@@ -64,8 +64,9 @@ export function rawListItem(
     repository: {
       nameWithOwner: REPO,
       url: `https://github.com/${REPO}`,
-      owner: { avatarUrl: `https://avatars.example/${REPO}` },
+      owner: { __typename: "Organization", avatarUrl: `https://avatars.example/${REPO}` },
     },
+    authorAssociation: "CONTRIBUTOR",
     labels: nodes(),
     assignees: nodes(),
     closedEvents: nodes(),

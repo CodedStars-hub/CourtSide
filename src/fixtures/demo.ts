@@ -40,6 +40,8 @@ export function demoPreferences(now: string): Preferences {
     notMyTurn: {},
     followUpDays: {},
     followUpsSent: {},
+    projects: {},
+    projectScope: "all",
     lastVisitAt: daysAgo(1.5, now),
   };
 }

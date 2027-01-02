@@ -7,10 +7,10 @@ export type Stage = "turn" | "start" | "waiting" | "done";
 export const STAGES: Stage[] = ["turn", "start", "waiting", "done"];
 
 export const stageNames: Record<Stage, string> = {
-  turn: "Your turn",
-  start: "To start",
-  waiting: "Waiting",
-  done: "Done",
+  turn: "Needs your action",
+  start: "Assigned, not started",
+  waiting: "Waiting for others",
+  done: "Merged or closed",
 };
 
 /** One piece of work: a pull request with the issues it closes, or an issue. */
@@ -44,7 +44,7 @@ export function getContributions(
       id: card.id,
       stage: isHidden ? "waiting" : findStage(card),
       card,
-      next: isHidden ? "You put this away" : describeNext(card),
+      next: isHidden ? "You moved this to waiting" : describeNext(card),
       isReminderDue: !isHidden && reason?.rule === "follow-up",
       putAway: isHidden ? { snooze: preferences.snoozes[card.id] ?? null } : null,
     };
@@ -58,14 +58,12 @@ function findStage({ main, verdict }: Card): Stage | null {
   if (reason) {
     // A reminder is a nudge to someone else. The work is still with them.
     if (reason.rule === "follow-up") return "waiting";
-    // Nobody is waiting for these yet, so they are not urgent.
-    if (reason.rule === "start-assigned" || reason.rule === "draft-idle") return "start";
-    return "turn";
+    return reason.rule === "start-assigned" ? "start" : "turn";
   }
 
   if (verdict.nextActor !== null) return "waiting";
   // Nobody has to act. It is mine to move on, unless I am only taking part.
-  if (main.pr && main.myRoles.includes("author")) return "start";
+  if (main.pr && main.myRoles.includes("author")) return "turn";
   const isFixed = main.issue?.linkedPullRequests.some((pr) => pr.state === "merged");
   if (main.myRoles.includes("assignee")) return isFixed ? "waiting" : "start";
   if (main.myRoles.includes("author")) return "waiting";

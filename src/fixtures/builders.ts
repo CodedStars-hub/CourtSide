@@ -104,7 +104,7 @@ function base(kind: "pull" | "issues", input: ItemInput): Omit<WorkItem, "pr" | 
   const repoUrl = `https://github.com/${fullName}`;
   return {
     id: `${fullName}#${number}`,
-    repo: { owner, name, fullName, url: repoUrl, isMine: owner === ME },
+    repo: { owner, name, fullName, url: repoUrl, isMine: owner === ME, isOrg: owner !== ME },
     number,
     title: "Handle empty input",
     url: `${repoUrl}/${kind}/${number}`,
@@ -114,6 +114,7 @@ function base(kind: "pull" | "issues", input: ItemInput): Omit<WorkItem, "pr" | 
     assignees: [],
     myRoles: ["author"],
     mentionsMe: false,
+    isInsider: owner === ME,
     labels: [],
     createdAt: daysAgo(3),
     updatedAt: daysAgo(1),

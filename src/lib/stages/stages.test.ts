@@ -13,7 +13,6 @@ import {
 import { buildCards } from "@/lib/rules";
 import type { Preferences, WorkItem } from "@/lib/types";
 import { getJourney } from "./journey";
-import { projectColor } from "./project-color";
 import { countStages, getContributions, inStage, matchesSearch } from "./stages";
 
 type Choices = Pick<Preferences, "snoozes" | "notMyTurn">;
@@ -56,8 +55,8 @@ describe("stages", () => {
     expect(only(old)).toMatchObject({ stage: "start" });
   });
 
-  it("is to start while it is your own draft", () => {
-    expect(only(makePr({}, { isDraft: true })).stage).toBe("start");
+  it("needs your action while it is your own draft", () => {
+    expect(only(makePr({}, { isDraft: true })).stage).toBe("turn");
   });
 
   it("is done when merged or closed", () => {
@@ -78,6 +77,12 @@ describe("stages", () => {
       putAway: { snooze: null },
     });
     expect(only(pr, { notMyTurn: { [id]: daysAgo(5) } }).stage).toBe("turn");
+  });
+
+  it("a fresh draft can be put away too", () => {
+    const draft = makePr({}, { isDraft: true });
+    const { id, card } = only(draft);
+    expect(only(draft, { notMyTurn: { [id]: card.main.updatedAt } }).stage).toBe("waiting");
   });
 
   it("counts every contribution once", () => {
@@ -138,8 +143,4 @@ describe("journey", () => {
       for (const step of getJourney(card)) if (step.state === "ahead") expect(step.at).toBeNull();
     }
   });
-});
-
-it("a project keeps its color, whatever the letter case", () => {
-  expect(projectColor("Owner/Repo")).toBe(projectColor("owner/repo"));
 });

@@ -12,7 +12,8 @@ const LINKED_FIELDS = `
 const LIST_FIELDS = `
   id __typename number title url state body createdAt updatedAt closedAt
   author { __typename login }
-  repository { nameWithOwner url owner { avatarUrl(size: 96) } }
+  authorAssociation
+  repository { nameWithOwner url owner { __typename avatarUrl(size: 96) } }
   labels(first: 30) { nodes { name } }
   assignees(first: 10) { nodes { login } }
   closedEvents: timelineItems(last: 1, itemTypes: [CLOSED_EVENT]) {
