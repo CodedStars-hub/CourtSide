@@ -1,4 +1,4 @@
-import type { Person, WorkItem } from "@/lib/types";
+import type { Person, Repo, WorkItem } from "@/lib/types";
 import { sameLogin } from "./facts";
 import { DAY_MS, isAfter } from "./time";
 
@@ -6,7 +6,10 @@ export interface NewsItem {
   id: string;
   itemId: string;
   kind: "merged" | "approved" | "closed";
-  text: string;
+  title: string;
+  repo: Repo;
+  /** Who approved or closed it. null for merges, where GitHub does not tell us. */
+  by: string | null;
   url: string;
   at: string;
 }
@@ -26,7 +29,7 @@ export function getNews(items: WorkItem[], lastVisitAt: string | null, now: stri
 
 function newsAbout(item: WorkItem, me: string | null): NewsItem[] {
   const isAuthor = item.myRoles.includes("author");
-  const about = { itemId: item.id, url: item.url };
+  const about = { itemId: item.id, title: item.title, repo: item.repo, url: item.url };
 
   if (item.state === "merged") {
     if (!isAuthor || !item.mergedAt || closedByMe(item, me)) return [];
@@ -36,7 +39,7 @@ function newsAbout(item: WorkItem, me: string | null): NewsItem[] {
         id: `${item.id}:merged`,
         kind: "merged",
         at: item.mergedAt,
-        text: `"${item.title}" was merged.`,
+        by: null,
       },
     ];
   }
@@ -50,7 +53,7 @@ function newsAbout(item: WorkItem, me: string | null): NewsItem[] {
         id: `${item.id}:closed`,
         kind: "closed",
         at: item.closedAt,
-        text: `@${item.closedBy} closed "${item.title}".`,
+        by: item.closedBy,
       },
     ];
   }
@@ -58,12 +61,12 @@ function newsAbout(item: WorkItem, me: string | null): NewsItem[] {
   return (item.pr?.reviews ?? [])
     .filter((review) => review.state === "approved" && isSomeoneElse(review.author, item))
     .map((review) => ({
-      itemId: item.id,
+      ...about,
       id: `${item.id}:approved:${review.id}`,
       kind: "approved",
       at: review.submittedAt,
       url: review.url,
-      text: `@${review.author.login} approved "${item.title}".`,
+      by: review.author.login,
     }));
 }
 
