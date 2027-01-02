@@ -18,7 +18,7 @@ import { useWork } from "./work-provider";
 const links: { href: string; label: string; icon: IconName }[] = [
   { href: "/home", label: "Home", icon: "home" },
   { href: "/contributions", label: "Contributions", icon: "cards" },
-  { href: "/impact", label: "Impact", icon: "chart" },
+  { href: "/impact", label: "Merged PRs", icon: "chart" },
   { href: "/programs", label: "Programs", icon: "flag" },
 ];
 
@@ -129,7 +129,7 @@ function NavLinks() {
               {href === "/contributions" && yourTurn > 0 && (
                 <span className="ml-auto min-w-7 rounded-lg bg-turn px-1.5 text-center text-[0.9375rem] leading-6.5 font-bold text-page max-md:absolute max-md:top-0.5 max-md:left-[56%] max-md:min-w-5 max-md:text-xs max-md:leading-5">
                   {yourTurn}
-                  <span className="sr-only"> need you</span>
+                  <span className="sr-only"> need your action</span>
                 </span>
               )}
             </Link>
