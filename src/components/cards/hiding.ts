@@ -2,7 +2,7 @@ import type { Card, Preferences } from "@/lib/types";
 import { cardUpdatedAt } from "@/lib/rules/lists";
 import { shortDay } from "./time";
 
-/** The ways to put a card away. "not-my-turn" is the button "Not my turn". The card itself comes back by the rules in lib/rules/lists. */
+/** The ways to put a card away. "not-my-turn" is the button "No action needed from me". The card itself comes back by the rules in lib/rules/lists. */
 export type HideChoice = "tomorrow" | "next-week" | "until-change" | "not-my-turn";
 
 export const snoozeChoices: { value: HideChoice; label: string }[] = [
