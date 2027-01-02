@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useContributions } from "@/components/app/contributions-provider";
+import { useProjectColor } from "@/components/app/project-colors";
 import { useWork } from "@/components/app/work-provider";
 import { elapsed, timeAgo } from "@/components/cards/time";
 import { Icon } from "@/components/ui/icon";
-import { projectColor } from "@/lib/stages/project-color";
 import { finishedAt, stageNames, type Contribution } from "@/lib/stages/stages";
 import { JourneyPath } from "./journey-path";
 import { MainButton } from "./main-button";
@@ -19,6 +19,7 @@ import { ProjectTile } from "./project-tile";
 export function ContributionCard({ contribution }: { contribution: Contribution }) {
   const state = useContributions();
   const { basePath } = useWork();
+  const colorOf = useProjectColor();
   const { id, card, stage, next, isReminderDue } = contribution;
   const { main, verdict } = card;
   const isShort = stage === "done" || stage === null;
@@ -27,8 +28,8 @@ export function ContributionCard({ contribution }: { contribution: Contribution 
   return (
     <article className="relative flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-surface">
       <div
-        className={`p-6 text-white ${isShort ? "flex-1" : "min-h-46 pb-7"}`}
-        style={{ background: projectColor(main.repo.fullName) }}
+        className={`p-6 text-on-project ${isShort ? "flex-1" : "min-h-46 pb-7"}`}
+        style={{ background: colorOf(main.repo.fullName) }}
       >
         <div className="flex items-center gap-3.5">
           <ProjectTile repo={main.repo} isOnColor />
@@ -37,7 +38,7 @@ export function ContributionCard({ contribution }: { contribution: Contribution 
             <p className="text-[0.9375rem]">
               {timeText(contribution, state?.now ?? main.updatedAt)}
               {isNew(contribution, state?.previousVisitAt) && (
-                <span className="ml-2 rounded-md bg-white px-1.5 py-0.5 text-[0.8125rem] font-semibold text-black">
+                <span className="ml-2 rounded-md bg-on-project px-1.5 py-0.5 text-[0.8125rem] font-semibold text-white">
                   New
                 </span>
               )}
@@ -47,7 +48,7 @@ export function ContributionCard({ contribution }: { contribution: Contribution 
         <h3 className="mt-5 font-display text-[1.375rem] tracking-[-0.02em]">
           <Link
             href={basePath + contributionPath(id)}
-            className="line-clamp-3 wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-white"
+            className="line-clamp-3 wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-on-project"
           >
             {main.title}
           </Link>
