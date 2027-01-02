@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { buttonStyles } from "@/components/ui/styles";
 import { demoWork } from "@/fixtures/demo";
 import { buildCards } from "@/lib/rules";
-import { projectColor } from "@/lib/stages/project-color";
+import { colorValue, usualColor } from "@/lib/projects/colors";
 import { getContributions, stageNames, type Contribution } from "@/lib/stages/stages";
 
 const SHOWN = [
@@ -46,8 +46,8 @@ function ExampleCard({ contribution: { card, stage, next } }: { contribution: Co
   return (
     <div className="flex w-76 flex-col overflow-hidden rounded-[1.75rem] bg-surface even:mt-20 sm:w-84">
       <div
-        className="min-h-46 p-6 pb-7 text-white"
-        style={{ background: projectColor(repo.fullName) }}
+        className="min-h-46 p-6 pb-7 text-on-project"
+        style={{ background: colorValue(usualColor(repo.fullName)) }}
       >
         <div className="flex items-center gap-3.5">
           <ProjectTile repo={repo} isOnColor />

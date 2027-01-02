@@ -32,7 +32,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   const [search, setSearch] = useState("");
   const router = useRouter();
   const { basePath } = useWork();
-  const contributions = useContributions()?.contributions ?? [];
+  const contributions = useContributions()?.everything ?? [];
   const words = search.trim();
   const found = words ? contributions.filter((c) => matchesSearch(c, words)) : [];
 
