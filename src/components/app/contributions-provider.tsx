@@ -4,10 +4,13 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { usePreviousVisit } from "@/components/cards/use-visit";
 import { buildCards } from "@/lib/rules";
 import { getNews, type NewsItem } from "@/lib/rules/news";
+import { assignColors } from "@/lib/projects/colors";
+import { isInScope, kindFinder } from "@/lib/projects/kinds";
 import { getContributions, type Contribution } from "@/lib/stages/stages";
 import { usePreferences } from "@/lib/storage/use-preferences";
-import type { Program, WorkData } from "@/lib/types";
+import type { Program, ProjectKind, ProjectScope, Repo, WorkData, WorkItem } from "@/lib/types";
 import { getProgram } from "@/programs";
+import { ProjectColorsProvider } from "./project-colors";
 import { useWork } from "./work-provider";
 
 /** How long a card says "Done" before it moves on. */
@@ -20,8 +23,18 @@ interface Answer {
 }
 
 interface ContributionsState {
-  /** Everything, sorted into stages. Every screen and count uses this one list. */
+  /** What the screens and counts show: the projects in the chosen scope, sorted into stages. */
   contributions: Contribution[];
+  /** The ones outside the scope. */
+  hidden: Contribution[];
+  /** Both together, for search and for opening one by its address. */
+  everything: Contribution[];
+  scope: ProjectScope;
+  /** Work items in the chosen scope. */
+  items: WorkItem[];
+  kindOf: (repo: Repo) => ProjectKind;
+  /** What a project counts as without the user's own choice. */
+  automaticKindOf: (repo: Repo) => ProjectKind;
   data: WorkData;
   programs: Program[];
   news: NewsItem[];
@@ -106,8 +119,20 @@ function Ready({ data, children }: { data: WorkData; children: React.ReactNode }
     update((p) => ({ ...p, notMyTurn: { ...p.notMyTurn, [main.id]: data.fetchedAt } }));
   }
 
+  const colors = useMemo(
+    () => assignColors(data.items, preferences.projects),
+    [data, preferences.projects],
+  );
+  const kindOf = useMemo(
+    () => kindFinder(data.items, preferences.projects),
+    [data, preferences.projects],
+  );
+  const automaticKindOf = useMemo(() => kindFinder(data.items, {}), [data]);
+  const scope = preferences.projectScope;
+  const isShown = (repo: Repo) => isInScope(kindOf(repo), scope);
+
   // The finished card keeps its place until it has given its answer.
-  const contributions = finished
+  const everything = finished
     ? sorted.contributions
         .filter(({ id }) => id !== finished.before.id)
         .toSpliced(finished.position, 0, finished.before)
@@ -116,17 +141,23 @@ function Ready({ data, children }: { data: WorkData; children: React.ReactNode }
   return (
     <ContributionsContext
       value={{
-        contributions,
+        contributions: everything.filter(({ card }) => isShown(card.main.repo)),
+        hidden: everything.filter(({ card }) => !isShown(card.main.repo)),
+        everything,
+        scope,
+        items: data.items.filter(({ repo }) => isShown(repo)),
+        kindOf,
+        automaticKindOf,
         data,
         programs: sorted.programs,
-        news: getNews(data.items, previousVisitAt, sorted.now),
+        news: getNews(data.items, previousVisitAt, sorted.now).filter(({ repo }) => isShown(repo)),
         previousVisitAt,
         now: sorted.now,
         answer: finished?.answer ?? null,
         watch,
       }}
     >
-      {children}
+      <ProjectColorsProvider value={colors}>{children}</ProjectColorsProvider>
     </ContributionsContext>
   );
 }
