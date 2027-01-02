@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { useProjectColor } from "@/components/app/project-colors";
 import { useWork } from "@/components/app/work-provider";
 import { contributionPath } from "@/components/contributions/paths";
 import { ProjectTile } from "@/components/contributions/project-tile";
 import { Icon } from "@/components/ui/icon";
 import { buttonStyles } from "@/components/ui/styles";
-import { projectColor } from "@/lib/stages/project-color";
 import type { ProgramEntry, ProgramLevel } from "@/lib/types";
 import { formatPoints } from "./points";
 
@@ -26,6 +26,7 @@ export function EntryCard({
   isDisabled: boolean;
 }) {
   const { basePath } = useWork();
+  const colorOf = useProjectColor();
   const { item, isManual } = entry;
   const canStillEarn = entry.status === "counts" || entry.status === "open";
   // For the others, the status already says why.
@@ -38,8 +39,8 @@ export function EntryCard({
   return (
     <li className="flex flex-col overflow-hidden rounded-[1.75rem] bg-surface">
       <div
-        className="min-h-40 p-6 text-white"
-        style={{ background: projectColor(item.repo.fullName) }}
+        className="min-h-40 p-6 text-on-project"
+        style={{ background: colorOf(item.repo.fullName) }}
       >
         <div className="flex items-center gap-3.5">
           <ProjectTile repo={item.repo} isOnColor />
@@ -54,7 +55,7 @@ export function EntryCard({
         <h4 className="mt-5 font-display text-[1.375rem] tracking-[-0.02em]">
           <Link
             href={basePath + contributionPath(item.id)}
-            className="line-clamp-3 wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-white"
+            className="line-clamp-3 wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-on-project"
           >
             {item.title}
           </Link>
