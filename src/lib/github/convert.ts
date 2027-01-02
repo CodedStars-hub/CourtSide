@@ -79,6 +79,7 @@ function toRepo(raw: RawListItem["repository"], me: string): Repo {
     url: raw.url,
     avatarUrl: raw.owner.avatarUrl,
     isMine: sameLogin(owner, me),
+    isOrg: raw.owner.__typename === "Organization",
   };
 }
 
@@ -121,6 +122,8 @@ export function toLightItem(raw: RawListItem, me: string, facts: SearchFacts): W
     author: toPerson(raw.author),
     assignees,
     myRoles: roles,
+    isInsider:
+      roles.includes("author") && ["OWNER", "COLLABORATOR"].includes(raw.authorAssociation),
     mentionsMe: facts.mentionsMe || mentions(raw.body, me),
     labels: present(raw.labels).map((label) => label.name),
     createdAt: raw.createdAt,

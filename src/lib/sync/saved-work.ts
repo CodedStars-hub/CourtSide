@@ -1,7 +1,7 @@
 import type { WorkData } from "@/lib/types";
 
 /** Add one when WorkData changes shape. Older copies are then read again from GitHub. */
-export const SAVED_VERSION = 1;
+export const SAVED_VERSION = 2;
 
 const FULL_READ_EVERY_MS = 7 * 24 * 60 * 60 * 1000;
 

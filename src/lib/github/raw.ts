@@ -19,7 +19,7 @@ export type RawActor = { __typename: string; login: string } | null;
 export interface RawRepo {
   nameWithOwner: string;
   url: string;
-  owner: { avatarUrl: string };
+  owner: { __typename: string; avatarUrl: string };
 }
 
 export interface RawLinked {
@@ -41,6 +41,7 @@ export interface RawListItem extends RawLinked {
   updatedAt: string;
   closedAt: string | null;
   repository: RawRepo;
+  authorAssociation: string;
   assignees: Nodes<{ login: string }>;
   closedEvents: Nodes<{ actor: RawActor }>;
   /** Pull requests only. */
