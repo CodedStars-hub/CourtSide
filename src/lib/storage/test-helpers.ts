@@ -16,6 +16,8 @@ export const samplePreferences: Preferences = {
   notMyTurn: { "acme/app#5": "2027-01-02T10:00:00Z" },
   followUpDays: { "acme/app": 5 },
   followUpsSent: { "acme/app#6": 2 },
+  projects: { "acme/app": { color: "pink", kind: "personal" } },
+  projectScope: "personal",
   lastVisitAt: "2027-01-03T08:00:00Z",
 };
 

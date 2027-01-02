@@ -5,6 +5,8 @@
  * Every date is an ISO 8601 string in UTC, for example "2027-01-01T09:30:00Z".
  */
 
+import type { ColorName } from "@/config/project-colors";
+
 // ---------- People and conversations ----------
 
 export interface Person {
@@ -66,6 +68,8 @@ export interface Repo {
   avatarUrl?: string | null;
   /** The signed-in user owns this repo. */
   isMine: boolean;
+  /** It belongs to an organization, not to one person. */
+  isOrg: boolean;
 }
 
 export type MyRole = "author" | "assignee" | "commenter";
@@ -126,6 +130,8 @@ export interface WorkItem {
   myRoles: MyRole[];
   /** Someone wrote @me in the body or a comment. */
   mentionsMe: boolean;
+  /** I wrote this, and GitHub says I own the repo or was invited to it as a collaborator. */
+  isInsider: boolean;
   labels: string[];
   createdAt: string;
   updatedAt: string;
@@ -353,17 +359,32 @@ export type Progress =
 /** Until a date, or until there is new activity on the item. */
 export type Snooze = { until: string } | { untilChangeSince: string };
 
+/** Personal: my own repos, and other people's where I am a collaborator. See lib/projects. */
+export type ProjectKind = "open-source" | "personal";
+
+/** Which projects the screens show. */
+export type ProjectScope = ProjectKind | "all";
+
+/** What the user chose for one project. Anything missing is decided by the app. */
+export interface ProjectChoice {
+  color?: ColorName;
+  kind?: ProjectKind;
+}
+
 export interface Preferences {
   joinedPrograms: string[];
   programOverrides: ProgramOverrides;
   /** By card id. */
   snoozes: Record<string, Snooze>;
-  /** "Not my turn": card id -> the item's updatedAt when it was hidden. */
+  /** "No action needed from me": card id -> the item's updatedAt when it was hidden. */
   notMyTurn: Record<string, string>;
   /** Days to wait before following up, by repo in lower case. Overrides the repo's median. */
   followUpDays: Record<string, number>;
   /** Item id -> how many follow-up messages were copied. */
   followUpsSent: Record<string, number>;
+  /** By repo in lower case. */
+  projects: Record<string, ProjectChoice>;
+  projectScope: ProjectScope;
   /** When News was last seen. */
   lastVisitAt: string | null;
 }

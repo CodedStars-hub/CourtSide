@@ -55,3 +55,11 @@ describe("preferencesSchema", () => {
     expect(preferencesSchema.safeParse({ ...samplePreferences, ...change }).success).toBe(false);
   });
 });
+
+it("a color that no longer exists does not lose the project's other choice", () => {
+  const { projects } = parsePreferences({
+    projects: { "acme/app": { color: "wine", kind: "personal" } },
+  });
+  expect(projects["acme/app"].kind).toBe("personal");
+  expect(projects["acme/app"].color).toBeUndefined();
+});
