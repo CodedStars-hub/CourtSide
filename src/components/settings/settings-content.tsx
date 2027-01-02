@@ -6,6 +6,7 @@ import { Page } from "@/components/ui/page";
 import { linkStyles, panelStyles, sectionTitle } from "@/components/ui/styles";
 import { DeleteData } from "./delete-data";
 import { FollowUpSettings } from "./follow-up-settings";
+import { ProjectSettings } from "./project-settings";
 import { PutAway } from "./put-away";
 
 export function SettingsContent({ hasDatabase }: { hasDatabase: boolean }) {
@@ -16,15 +17,22 @@ export function SettingsContent({ hasDatabase }: { hasDatabase: boolean }) {
     <Page title="Settings">
       <div className="max-w-3xl space-y-5.5">
         <Section
+          id="projects"
+          title="Projects"
+          intro="Give each project a color, and choose if it counts as open source. Your own repos, and other people's where you are a collaborator, start as my projects."
+        >
+          <ProjectSettings />
+        </Section>
+        <Section
           id="remind"
-          title="When to remind"
+          title="Reminder timing"
           intro="We suggest a reminder when a project is quiet for longer than usual. You can choose your own time for each one."
         >
           <FollowUpSettings />
         </Section>
         <Section
           id="put-away"
-          title="Put away"
+          title="Moved to waiting"
           intro="Contributions you moved to Waiting yourself. They come back when something new happens."
         >
           <PutAway />

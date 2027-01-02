@@ -68,8 +68,8 @@ export default function PrivacyPage() {
         <Section title="What it saves">
           <p>
             Only your choices in the app: programs you joined, pull requests you added or removed,
-            work you put away, reminder times, how many reminders you copied, and when you last
-            visited.
+            work you moved to waiting, project colors, which projects count as open source, reminder
+            times, how many reminders you copied, and when you last visited.
           </p>
           <p>
             They stay in your browser. If the people running this copy of the app have set up a

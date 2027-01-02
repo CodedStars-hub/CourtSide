@@ -10,7 +10,7 @@ import { usePreferences } from "@/lib/storage/use-preferences";
 export function PutAway() {
   const { isLoading } = useWork();
   const { ready, update } = usePreferences();
-  const contributions = useContributions()?.contributions;
+  const contributions = useContributions()?.everything;
 
   if (!contributions) {
     return (
@@ -23,7 +23,9 @@ export function PutAway() {
   return (
     <>
       <p role="status" className="text-lg font-semibold">
-        {count === 0 ? "Nothing is put away" : `${plural(count, "contribution")} put away`}
+        {count === 0
+          ? "You have not moved anything"
+          : `${plural(count, "contribution")} moved to waiting`}
       </p>
       {count > 0 && (
         <button
