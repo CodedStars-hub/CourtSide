@@ -17,7 +17,8 @@ test("lists merges, approvals and closures, newest first", () => {
   expect(news.map((item) => item.kind)).toEqual(["approved", "closed", "merged"]);
   expect(news[0]).toMatchObject({
     itemId: "example/app#3",
-    text: '@sam approved "Handle empty input".',
+    title: "Handle empty input",
+    by: "sam",
     url: approval.url,
   });
 });

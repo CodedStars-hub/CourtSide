@@ -14,12 +14,12 @@ type HidingPreferences = Pick<Preferences, "snoozes" | "notMyTurn">;
 export function groupCards(cards: Card[], prefs: HidingPreferences, now: string): CardGroups {
   const groups: CardGroups = { doNow: [], doSoon: [], waiting: [], hidden: [] };
   for (const card of cards) {
-    if (card.verdict.lane === "none") continue;
+    if (card.verdict.lane === "none" && card.main.state !== "open") continue;
     const why = whyHidden(card, prefs, now);
     if (why) groups.hidden.push({ card, why });
     else if (card.verdict.lane === "do-now") groups.doNow.push(card);
     else if (card.verdict.lane === "do-soon") groups.doSoon.push(card);
-    else groups.waiting.push(card);
+    else if (card.verdict.lane === "waiting") groups.waiting.push(card);
   }
   return groups;
 }
