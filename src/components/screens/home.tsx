@@ -2,16 +2,17 @@
 
 import Link from "next/link";
 import { useContributions } from "@/components/app/contributions-provider";
+import { HiddenActions, ScopeSwitch } from "@/components/app/scope-switch";
 import { useWork } from "@/components/app/work-provider";
-import { timeAgo } from "@/components/cards/time";
 import { CardGrid } from "@/components/contributions/card-grid";
-import { contributionPath, stageText } from "@/components/contributions/paths";
 import { WorkLoading, WorkNotices } from "@/components/contributions/work-status";
-import { RecentMonths } from "@/components/impact/recent-months";
+import { MergedLately } from "@/components/home/merged-lately";
+import { WorkBand } from "@/components/home/work-band";
+import { WhatChanged } from "@/components/home/what-changed";
 import { ProgramGlance } from "@/components/programs/program-glance";
 import { Page } from "@/components/ui/page";
-import { buttonStyles, linkStyles, panelStyles, sectionTitle } from "@/components/ui/styles";
-import { countStages, inStage, STAGES, stageNames, type Contribution } from "@/lib/stages/stages";
+import { buttonStyles, linkStyles, panelStyles } from "@/components/ui/styles";
+import { countStages, inStage, type Contribution } from "@/lib/stages/stages";
 
 const MOST_CARDS = 4;
 
@@ -27,7 +28,7 @@ export function HomeScreen() {
     );
   }
 
-  const { contributions, data, now, news } = state;
+  const { contributions, everything, data, now, news } = state;
   if (data.items.length === 0) return <FirstTime login={data.me.login} />;
 
   const turn = inStage(contributions, "turn");
@@ -35,70 +36,33 @@ export function HomeScreen() {
   const cards = [...turn, ...inStage(contributions, "start")].slice(0, MOST_CARDS);
 
   return (
-    <Page title={headline(turn.length)} intro={intro(turn[0], waiting.length)}>
+    <Page
+      title={headline(turn.length)}
+      intro={intro(turn[0], waiting.length)}
+      aside={<ScopeSwitch />}
+    >
       <WorkNotices />
-      {countOpen(contributions) === 0 && <WhoseWork login={data.me.login} />}
+      {countOpen(everything) === 0 && <WhoseWork login={data.me.login} />}
       <CardGrid contributions={cards.length > 0 ? cards : waiting.slice(0, MOST_CARDS)} isOneRow />
       {turn.length >= MOST_CARDS && (
         <Link
-          href={`${basePath}/contributions?stage=turn`}
+          href={`${basePath}/contributions?tab=all&step=turn&order=action`}
           className={`mt-7 ${buttonStyles.secondary}`}
         >
           See all {turn.length}
         </Link>
       )}
+      <HiddenActions />
 
-      <div className="mt-16 grid gap-x-14 gap-y-12 border-t border-line pt-11 sm:grid-cols-2 2xl:grid-cols-4">
-        <section>
-          <h2 className={sectionTitle}>All your work</h2>
-          <StageCounts contributions={contributions} />
-        </section>
-        <section>
-          <h2 className={sectionTitle}>What changed</h2>
-          {news.length === 0 && <p className="mt-5 text-muted">Nothing new since last time.</p>}
-          <ul className="mt-5 space-y-4">
-            {news.slice(0, 4).map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={basePath + contributionPath(item.itemId)}
-                  className="wrap-anywhere underline-offset-4 hover:underline"
-                >
-                  {item.text.replace(/^@/, "")}
-                </Link>
-                <span className="block text-[0.9375rem] text-muted">{timeAgo(item.at, now)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h2 className={sectionTitle}>Merged each month</h2>
-          <RecentMonths items={data.items} now={now} />
-        </section>
+      <div className="mt-16 space-y-5.5">
+        <WorkBand contributions={contributions} />
+        <div className="grid grid-cols-1 gap-5.5 xl:grid-cols-2">
+          <MergedLately />
+          <WhatChanged news={news} now={now} />
+        </div>
         <ProgramGlance items={data.items} now={now} />
       </div>
     </Page>
-  );
-}
-
-function StageCounts({ contributions }: { contributions: Contribution[] }) {
-  const { basePath } = useWork();
-  const counts = countStages(contributions);
-  return (
-    <ul className="mt-4">
-      {STAGES.map((stage) => (
-        <li key={stage}>
-          <Link
-            href={`${basePath}/contributions?stage=${stage}`}
-            className="flex items-baseline gap-4 py-2 text-lg underline-offset-4 hover:underline"
-          >
-            <span className={`min-w-16 font-display text-[2rem] tabular-nums ${stageText[stage]}`}>
-              {counts[stage]}
-            </span>
-            {stageNames[stage]}
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -156,8 +120,8 @@ function FirstTime({ login }: { login: string }) {
 const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 
 function headline(count: number): string {
-  if (count === 0) return "All clear";
-  return `${NUMBERS[count] ?? count} ${count === 1 ? "contribution needs" : "contributions need"} you`;
+  if (count === 0) return "Nothing needs your action";
+  return `${NUMBERS[count] ?? count} ${count === 1 ? "contribution needs" : "contributions need"} your action`;
 }
 
 function intro(first: Contribution | undefined, waitingCount: number): string {
@@ -166,6 +130,6 @@ function intro(first: Contribution | undefined, waitingCount: number): string {
     const start = `Start with ${first.card.main.repo.name}.`;
     return person ? `${start} ${person} is waiting for you.` : start;
   }
-  if (waitingCount === 0) return "Nothing needs you right now.";
-  return `Nothing needs you. ${waitingCount} ${waitingCount === 1 ? "is" : "are"} with other people.`;
+  if (waitingCount === 0) return "You are up to date.";
+  return `${waitingCount} ${waitingCount === 1 ? "is" : "are"} waiting for other people.`;
 }

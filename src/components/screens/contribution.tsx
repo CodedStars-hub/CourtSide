@@ -13,6 +13,7 @@ import {
   type HideChoice,
 } from "@/components/cards/hiding";
 import { elapsed, timeAgo } from "@/components/cards/time";
+import { ColorPicker } from "@/components/contributions/color-picker";
 import { JourneyPath } from "@/components/contributions/journey-path";
 import { MainButton } from "@/components/contributions/main-button";
 import { stageText } from "@/components/contributions/paths";
@@ -46,7 +47,7 @@ export function ContributionScreen({ id }: { id: string }) {
     );
   }
   const wanted = decodeURIComponent(id).toLowerCase();
-  const contribution = state.contributions.find(({ card }) =>
+  const contribution = state.everything.find(({ card }) =>
     // An issue shares the page of the pull request that fixes it.
     [card.main, ...card.related].some((item) => item.id.toLowerCase() === wanted),
   );
@@ -103,10 +104,14 @@ export function ContributionScreen({ id }: { id: string }) {
         </div>
         <div className="space-y-6">
           <section className={`p-7 ${panelStyles}`}>
-            <h2 className={`mb-6 ${sectionTitle}`}>How far it is</h2>
+            <h2 className={`mb-6 ${sectionTitle}`}>Progress</h2>
             <JourneyPath card={card} stage={stage} isRoomy />
           </section>
           <Checks card={card} />
+          <section className={`p-7 ${panelStyles}`}>
+            <h2 className={`mb-4 ${sectionTitle}`}>Color of {main.repo.name}</h2>
+            <ColorPicker repo={main.repo} />
+          </section>
         </div>
       </div>
     </div>
@@ -230,7 +235,7 @@ function Reminder({
 function AlsoHere({ reasons }: { reasons: Reason[] }) {
   return (
     <div className="mt-9">
-      <h3 className="text-lg font-semibold">After that</h3>
+      <h3 className="text-lg font-semibold">Next steps after this</h3>
       <ul className="mt-2">
         {reasons.map((reason) => (
           <li
@@ -278,7 +283,7 @@ function PutAway({ contribution: { card, putAway } }: { contribution: Contributi
       <div className="flex flex-wrap gap-x-7">
         <button type="button" onClick={() => put("not-my-turn")} className={buttonStyles.quiet}>
           <Icon name="check" />
-          Not my turn
+          No action needed from me
         </button>
         <button
           type="button"
