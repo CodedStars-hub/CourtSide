@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { daysAgo, makePr } from "@/fixtures/builders";
 import { demoWork } from "@/fixtures/demo";
 import type { WorkData, WorkResponse } from "@/lib/types";
 import { signIn } from "./session";
@@ -42,11 +43,66 @@ test.describe("signed in", () => {
     await signIn(context, baseURL!);
   });
 
+  test("many merges and long names fit on Home", async ({ page }) => {
+    const now = new Date().toISOString();
+    const items = Array.from({ length: 90 }, (_, index) =>
+      makePr({
+        repo: index < 85 ? "example/a-project-with-quite-a-long-name-for-a-phone" : "example/app",
+        number: index + 1,
+        title: "docs(readme): explain --no-docker --template <name> and every other option we have",
+        state: "merged",
+        mergedAt: daysAgo(1 + (index % 28), now),
+        closedAt: daysAgo(1 + (index % 28), now),
+      }),
+    );
+    await answerWith(page, [200, work({ items })]);
+    await page.goto("/home");
+
+    const merged = page.getByRole("region", { name: "Open source PRs merged in the last 30 days" });
+    await expect(merged).toContainText("90");
+    await expect(merged).toContainText("One square is 3 merges.");
+    const changed = page.getByRole("region", { name: "Recent updates" });
+    await expect(changed.getByRole("listitem")).toHaveCount(5);
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(extra).toBe(0);
+  });
+
+  test("a busy project does not hide the others, also on a phone", async ({ page }) => {
+    const now = new Date().toISOString();
+    const merged = (repo: string, number: number, days: number) => {
+      const at = daysAgo(days, now);
+      return makePr({ repo, number, state: "merged", mergedAt: at, closedAt: at });
+    };
+    const items = [
+      ...Array.from({ length: 40 }, (_, i) => merged("octo-student/busy", i + 1, 0.1)),
+      ...Array.from({ length: 6 }, (_, i) => merged("acme/library", i + 1, 20)),
+      makePr({ repo: "acme/library", number: 50 }),
+    ];
+    await answerWith(page, [200, work({ items })]);
+    await page.goto("/contributions?tab=merged");
+    const sections = page.locator("section[aria-label]");
+    await expect(sections.nth(0)).toHaveAttribute("aria-label", "acme/library");
+    await expect(sections.nth(1)).toHaveAttribute("aria-label", "octo-student/busy");
+    await sections
+      .nth(0)
+      .getByRole("button", { name: /See all 6/ })
+      .click();
+    await expect(page.getByRole("article")).toHaveCount(6);
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(extra).toBe(0);
+  });
+
   test("the start page leads to Home, and the token never reaches the page", async ({ page }) => {
     await answerWith(page, [200, work()]);
     const response = await page.goto("/");
     await expect(page).toHaveURL("/home");
-    await expect(page.getByRole("heading", { name: /contributions need you/ })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /contributions need your action/ }),
+    ).toBeVisible();
     expect(await response!.text()).not.toContain("not-a-real-token");
     expect(await page.evaluate(() => document.cookie)).not.toContain("courtside_session");
   });
@@ -61,7 +117,7 @@ test.describe("signed in", () => {
       await answerWith(page, [502, { ok: false, error: "github-down" }]);
       await page.goto(path);
       await expect(page.locator("main")).toContainText(/GitHub/);
-      await expect(page.locator("main")).not.toContainText("All clear");
+      await expect(page.locator("main")).not.toContainText("Nothing needs your action");
 
       await page.unroute("**/api/work*");
       const retryAt = new Date(Date.now() + 600_000).toISOString();
@@ -74,22 +130,31 @@ test.describe("signed in", () => {
   test("a failed refresh keeps the last good cards", async ({ page }) => {
     await answerWith(page, [200, work()], [502, { ok: false, error: "github-down" }]);
     await page.goto("/home");
-    await expect(page.getByRole("heading", { name: /contributions need you/ })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /contributions need your action/ }),
+    ).toBeVisible();
     await page.getByRole("button", { name: /Refresh/ }).click();
     await expect(page.locator("main")).toContainText(/GitHub/);
-    await expect(page.getByRole("heading", { name: /contributions need you/ })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /contributions need your action/ }),
+    ).toBeVisible();
   });
 
   test("another account's work is never shown under this account", async ({ page }) => {
     const other = { login: "someone-else", avatarUrl: null };
     await answerWith(page, [200, work({ me: other })]);
+    // Count requests for the page, not "load" events: a quick reload can come before the first one.
     let loads = 0;
-    page.on("load", () => loads++);
+    page.on("request", (request) => {
+      if (request.isNavigationRequest()) loads++;
+    });
     await page.goto("/home");
     await expect.poll(() => loads).toBe(2);
     await page.waitForTimeout(500);
     expect(loads).toBe(2);
-    await expect(page.getByRole("heading", { name: /contributions need you/ })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /contributions need your action/ })).toHaveCount(
+      0,
+    );
     await expect(page.locator('main a[href="/api/auth/login"]').first()).toBeVisible();
   });
 
@@ -120,7 +185,7 @@ test.describe("signed in", () => {
       title: `<img src=x onerror="document.title='hacked'">`,
     }));
     await answerWith(page, [200, work({ items })]);
-    await page.goto("/contributions?stage=all");
+    await page.goto("/contributions?tab=all");
     await expect(page.getByText("<img src=x").first()).toBeVisible();
     await expect(page).not.toHaveTitle("hacked");
   });

@@ -49,9 +49,9 @@ test("deletes demo data only after a confirm step", async ({ page }) => {
   ]);
 });
 
-test("moves put away contributions back", async ({ page }) => {
+test("brings contributions back from waiting", async ({ page }) => {
   // In the demo, pressing the main button plays the whole trip to GitHub and back.
-  await page.goto("/demo/contributions?stage=turn");
+  await page.goto("/demo/contributions?tab=open");
   await page
     .getByRole("link", { name: /^Open comment/ })
     .first()
@@ -59,10 +59,21 @@ test("moves put away contributions back", async ({ page }) => {
   await expect(page.getByText(/^Done\. Now waiting for/)).toBeVisible();
 
   await page.goto("/demo/settings");
-  const section = page.getByRole("region", { name: "Put away" });
-  await expect(section.getByText("1 contribution put away")).toBeVisible();
+  const section = page.getByRole("region", { name: "Moved to waiting" });
+  await expect(section.getByText("1 contribution moved to waiting")).toBeVisible();
   await section.getByRole("button", { name: "Move it back" }).click();
-  await expect(section.getByText("Nothing is put away")).toBeVisible();
+  await expect(section.getByText("You have not moved anything")).toBeVisible();
+});
+
+test("a project can count as personal", async ({ page }) => {
+  await page.goto("/demo/settings");
+  const kind = page.getByRole("combobox", { name: "flashkv counts as" });
+  await expect(kind).toHaveValue("open-source");
+  await kind.selectOption("personal");
+  await page.goto("/demo/impact");
+  await expect(
+    page.getByRole("region", { name: "My projects" }).getByRole("link", { name: /flashkv/ }),
+  ).toBeVisible();
 });
 
 test("the privacy page works signed out", async ({ page }) => {
