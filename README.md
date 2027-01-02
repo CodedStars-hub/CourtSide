@@ -4,9 +4,10 @@
 
 Courtside tracks your open source contributions: every pull request and issue on GitHub, where it stands, and what to do next. GitHub notifications say that something happened. Courtside says whether you have to act.
 
-- **Home:** what needs you now, what changed, and your totals.
-- **Contributions:** each one is a tall card with its path from opened to merged, the next step, and one button to the exact place on GitHub. Four stages: Your turn, To start, Waiting and Done.
-- **Impact:** your merged pull requests by month and project, with a summary to copy for your resume.
+- **Home:** what needs your action, recent updates, and your merged pull requests.
+- **Contributions:** each one is a tall card with its path from opened to merged, the next step, and one button to the exact place on GitHub. Four stages: Needs your action, Assigned not started, Waiting for others, and Merged or closed. Tabs for open, merged and closed PRs and for issues. Filter by project, next step, review, your part, problems, label and more.
+- **Merged PRs:** your merged pull requests by month and project, with a summary to copy for your resume.
+- **Open source and my projects:** your own repos, and ones where you are a collaborator, are counted apart. You can change that for any project, and give each one a color.
 - **Programs:** your points in programs such as Social Winter of Code (SWoC), as an estimate, and what is missing.
 
 It is read only: it never posts, comments or changes anything on GitHub. It uses fixed rules, not AI, so the same data always gives the same answer.

@@ -49,18 +49,22 @@ Written 30 Dec 2026 for the Claude Code session that will build this. It is self
 6. Optional, later: join a program.
 
 **Four places, in a sidebar**
-- **Home:** what needs you now, all your work in numbers, what changed, merges by month, and your program.
-- **Contributions:** everything, in tabs with counts. Search and three choices: project, type, program.
-- **Impact** and **Programs:** see section 7.
+- **Home:** what needs your action, all your work in numbers, recent merges, recent updates, and your program.
+- **Contributions:** everything, in tabs with counts. Search, filters and sort orders. See section 6.
+- **Merged PRs** (the address is still `/impact`) and **Programs:** see section 7.
+
+**Open source or personal.** A switch on Home, Contributions and Merged PRs chooses the projects to show. All projects is the default, but merged pull requests in open source are always counted apart, because there other people decide what gets merged. My projects means your own repos, and other people's where GitHub says you are a collaborator. Repos of organizations count as open source. Settings can change any project (`src/lib/projects`). A note always says when a project outside the switch needs your action.
+
+**Colors.** Each project has one color everywhere. The app picks them, and Settings or the contribution page can change them.
 
 Every contribution has its own page and address. Search opens from anywhere with Cmd+K or Ctrl+K. Settings is in the profile menu. Dark is the default theme.
 
 ## 4. Contributions (the most important part)
 **Changed 30 Dec 2026.** A pull request and the issue it fixes are one contribution, with one card and one page. Each is in exactly one stage (`src/lib/stages`):
-- **Your turn:** someone needs a reply, a fix or a decision from you.
-- **To start:** assigned to you or still a draft. Nobody is waiting yet.
-- **Waiting:** with a reviewer or maintainer. Reminders live here, so Your turn means only that.
-- **Done:** merged, or closed without a merge.
+- **Needs your action:** a reply, a fix, a decision, a draft to finish, or your own pull request to merge.
+- **Assigned, not started:** an issue assigned to you that has no pull request yet.
+- **Waiting for others:** with a reviewer or maintainer. Reminders live here.
+- **Merged or closed:** merged, or closed without a merge.
 
 Issues you only commented on have no stage. Search finds them.
 
@@ -73,7 +77,7 @@ Issues you only commented on have no stage. Search finds them.
 
 Cards in Done are short and grouped by month, because there can be hundreds.
 
-**The contribution page** adds the comment behind the next step, how to do it, the checks and the full path. **Not my turn** and **Remind me later** move it to Waiting. Both can be undone, and it comes back when something new happens.
+**The contribution page** adds the comment behind the next step, how to do it, the checks and the full path. **No action needed from me** and **Remind me later** move it to Waiting. Both can be undone, and it comes back when something new happens.
 
 **Why:** in a study of 265,325 pull requests, the most common reasons for giving up were trouble with reviewers' comments, no review, and failing checks (arxiv.org/abs/2110.15447).
 
@@ -124,11 +128,13 @@ A pure function: `evaluate(item, context) -> { state, lane, label, reasons[], si
 **Conflicting signals:** if any rule says it is my turn, it is my turn. If data is missing or still being computed, show "Checking…"; never guess.
 
 ## 6. Finding things
-**Changed 30 Dec 2026:** the filter panel, sort orders and saved views are gone. The four stages do that work.
+**Changed 30 Dec 2026:** the filter panel and sort orders are back in a simpler form (`src/lib/filters`). Saved views are gone.
 
-- Tabs for each stage, plus Everything, each with a count.
+- Plain tabs, each with a count: Open PRs (the first), Merged PRs, Closed PRs, Open issues, Closed issues and All.
+- Project and next step filters are always on the page. The rest is under More filters.
+- Finished work is grouped by project, open source first, so a busy week in one project cannot hide the others.
 - Search in the title, project, number and people. Every word must match.
-- Three choices: project, type and program.
+- Filters: project, next step, your part, review, problems, last activity, program and label. Choices in one group widen the list, and groups narrow it. Each shows how many it would give.
 - The tab, search and choices are in the address, so Back and bookmarks work.
 - With no matches, say so and offer to clear them. Never show "All clear".
 
