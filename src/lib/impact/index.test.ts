@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { makeIssue, makePr, ME } from "@/fixtures/builders";
-import { getImpact, type ProjectCount } from "./index";
+import { daysAgo, makeIssue, makePr, NOW } from "@/fixtures/builders";
+import { getImpact, getRecentMerges, type ProjectCount } from "./index";
 
 let number = 1;
 function merged(repo: string, mergedAt = "2027-01-10T00:00:00Z") {
@@ -16,7 +16,6 @@ describe("getImpact", () => {
       total: 0,
       projects: [],
       byMonth: [],
-      own: { total: 0, projects: [] },
     });
   });
 
@@ -43,18 +42,6 @@ describe("getImpact", () => {
     ]);
   });
 
-  it("keeps my own repos out of every other number", () => {
-    const impact = getImpact([
-      merged(`${ME}/notes`, "2026-01-05T00:00:00Z"),
-      merged("acme/app", "2027-01-05T00:00:00Z"),
-    ]);
-    expect(impact.total).toBe(1);
-    expect(names(impact.projects)).toEqual([["acme/app", 1]]);
-    expect(impact.byMonth).toEqual([{ month: "2027-01", count: 1 }]);
-    expect(impact.own.total).toBe(1);
-    expect(names(impact.own.projects)).toEqual([[`${ME}/notes`, 1]]);
-  });
-
   it("fills empty months across a year end, using UTC", () => {
     const impact = getImpact([
       merged("acme/app", "2027-02-01T00:00:00Z"),
@@ -65,6 +52,29 @@ describe("getImpact", () => {
       { month: "2026-12", count: 0 },
       { month: "2027-01", count: 0 },
       { month: "2027-02", count: 1 },
+    ]);
+  });
+});
+
+describe("getRecentMerges", () => {
+  it("counts the past days, and the same number of days before", () => {
+    const recent = getRecentMerges(
+      [
+        merged("acme/app", daysAgo(1)),
+        merged("acme/web", daysAgo(2)),
+        merged("acme/web", daysAgo(29.9)),
+        merged("acme/app", daysAgo(30)),
+        merged("acme/app", daysAgo(60)),
+        makePr({ repo: "acme/app" }),
+      ],
+      NOW,
+      30,
+    );
+    expect(recent.total).toBe(3);
+    expect(recent.before).toBe(1);
+    expect(names(recent.projects)).toEqual([
+      ["acme/web", 2],
+      ["acme/app", 1],
     ]);
   });
 });

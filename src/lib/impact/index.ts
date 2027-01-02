@@ -6,29 +6,44 @@ export interface ProjectCount {
 }
 
 export interface Impact {
-  /** Merged PRs in other people's repos. */
   total: number;
   /** Most merges first. */
   projects: ProjectCount[];
   /** "YYYY-MM" in UTC, oldest first, with empty months filled in. */
   byMonth: { month: string; count: number }[];
-  /** Merged PRs in my own repos, kept apart so the total stays honest. */
-  own: { total: number; projects: ProjectCount[] };
 }
 
+/** Counts the merged PRs I wrote in `items`. Pass only the projects that should count. */
 export function getImpact(items: WorkItem[]): Impact {
   const merged = items.filter(
     (item) => item.pr && item.state === "merged" && item.myRoles.includes("author"),
   );
-  const own = merged.filter((item) => item.repo.isMine);
-  const others = merged.filter((item) => !item.repo.isMine);
-
   return {
-    total: others.length,
-    projects: countByProject(others),
-    byMonth: countByMonth(others),
-    own: { total: own.length, projects: countByProject(own) },
+    total: merged.length,
+    projects: countByProject(merged),
+    byMonth: countByMonth(merged),
   };
+}
+
+const DAY_MS = 86_400_000;
+
+export interface RecentMerges {
+  total: number;
+  /** Merges in the same number of days before that, to compare with. */
+  before: number;
+  /** Most merges first. */
+  projects: ProjectCount[];
+}
+
+/** The past days instead of this month, so the number does not drop to 0 on the 1st. */
+export function getRecentMerges(items: WorkItem[], now: string, days: number): RecentMerges {
+  const daysSince = (item: WorkItem) => (Date.parse(now) - Date.parse(item.mergedAt!)) / DAY_MS;
+  const merged = items.filter(
+    (item) => item.pr && item.mergedAt && item.myRoles.includes("author"),
+  );
+  const recent = merged.filter((item) => daysSince(item) < days);
+  const before = merged.filter((item) => daysSince(item) >= days && daysSince(item) < 2 * days);
+  return { total: recent.length, before: before.length, projects: countByProject(recent) };
 }
 
 function countByProject(items: WorkItem[]): ProjectCount[] {
